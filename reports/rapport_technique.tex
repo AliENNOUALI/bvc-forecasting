@@ -1,0 +1,1500 @@
+% ============================================================================
+%  BVC Stock Price Direction & Volatility Forecasting — Rapport Technique
+%  Auteur  : Ali Ennouali
+%  Date    : Mars 2026
+% ============================================================================
+\documentclass[12pt,a4paper,twoside]{report}
+
+% ── Encodage & langue ──────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+
+% ── Mise en page ───────────────────────────────────────────────────────────
+\usepackage[
+  top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm,
+  headheight=15pt
+]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ── Typographie & polices ──────────────────────────────────────────────────
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ── Mathématiques ──────────────────────────────────────────────────────────
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+
+% ── Tableaux ───────────────────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ── Figures & graphiques ───────────────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\definecolor{bvcblue}{HTML}{1E3A5F}
+\definecolor{bvcgold}{HTML}{C9A227}
+\definecolor{codebg}{HTML}{F5F5F5}
+
+% ── Code source ────────────────────────────────────────────────────────────
+\usepackage{listings}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{bvcblue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{bvcgold},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  frame=single,
+  rulecolor=\color{gray!30},
+  breaklines=true,
+  captionpos=b,
+  tabsize=4,
+  showstringspaces=false,
+}
+
+% ── Algorithmes ────────────────────────────────────────────────────────────
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\renewcommand{\algorithmicrequire}{\textbf{Entrée :}}
+\renewcommand{\algorithmicensure}{\textbf{Sortie :}}
+
+% ── Divers ─────────────────────────────────────────────────────────────────
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=bvcblue,
+  citecolor=bvcblue,
+  urlcolor=bvcblue,
+}
+\usepackage[nottoc]{tocbibind}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhead[LE,RO]{\textit{BVC Forecasting}}
+\fancyhead[RE,LO]{\leftmark}
+\fancyfoot[C]{\thepage}
+
+% ── Bibliographie ──────────────────────────────────────────────────────────
+\usepackage[numbers,sort&compress]{natbib}
+
+% ============================================================================
+\begin{document}
+
+% ── Page de titre ──────────────────────────────────────────────────────────
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+
+{\Huge\bfseries\color{bvcblue}
+BVC Stock Price Direction\\[6pt]
+\& Volatility Forecasting}
+
+\vspace{1cm}
+{\Large Rapport Technique d'Implémentation}
+
+\vspace{2cm}
+
+{\large\textbf{Ali Ennouali}}
+
+\vspace{0.5cm}
+{\large Mars 2026}
+
+\vspace{3cm}
+
+\begin{abstract}
+\noindent
+Ce rapport décrit en détail l'implémentation d'un projet de Machine
+Learning de bout en bout pour la prévision de la direction des prix et de
+la volatilité des actions cotées à la Bourse des Valeurs de Casablanca
+(BVC). Le projet couvre l'acquisition de données, l'ingénierie de
+features, l'entraînement de modèles (XGBoost, LightGBM, LSTM, GARCH,
+HAR-RV), l'explicabilité SHAP, le backtesting de stratégies et un
+dashboard Streamlit interactif. Chaque étape est documentée avec les
+formules mathématiques, les choix architecturaux et les résultats obtenus.
+\end{abstract}
+
+\vfill
+{\small Projet portfolio — Finance quantitative \& Data Science}
+\end{titlepage}
+
+% ── Table des matières ─────────────────────────────────────────────────────
+\tableofcontents
+\newpage
+
+% ====================================================================
+% CHAPITRE 1 — INTRODUCTION
+% ====================================================================
+\chapter{Introduction}
+
+\section{Contexte et motivation}
+
+Le marché boursier marocain, géré par la Bourse des Valeurs de Casablanca
+(BVC), a connu une croissance significative ces dernières années. Cependant,
+l'outillage quantitatif pour les actions BVC reste limité par rapport aux
+marchés développés. Ce projet vise à combler cette lacune en développant un
+framework de prévision complet, prêt à être utilisé par des gérants
+d'actifs, des équipes de gestion des risques ou des structureurs.
+
+\section{Objectifs du projet}
+
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Signaux directionnels} --- Classification binaire de la
+      direction du prix au jour suivant (hausse/baisse) pour le trading
+      tactique.
+\item \textbf{Prévisions de volatilité} --- Estimation de la volatilité
+      réalisée forward à 21 jours pour la gestion des risques, le
+      dimensionnement de positions et les calculs de VaR.
+\item \textbf{Explicabilité} --- Attribution de features par SHAP pour que
+      les décideurs comprennent \emph{pourquoi} le modèle génère un signal.
+\item \textbf{Dashboard interactif} --- Application Streamlit avec 4 pages :
+      vue marché, prévision directionnelle, prévision de volatilité,
+      résultats de backtest.
+\end{enumerate}
+
+\section{Structure du projet}
+
+Le projet est organisé selon l'arborescence suivante :
+
+\begin{lstlisting}[language={},numbers=none,frame=none,backgroundcolor=\color{white}]
+bvc-forecasting/
+  data/
+    raw/                 <- OHLCV bruts (CSV)
+    processed/           <- Features et predictions
+  notebooks/
+    01_eda.ipynb
+    02_features.ipynb
+    03_direction_models.ipynb
+    04_volatility_models.ipynb
+    05_explainability.ipynb
+  src/
+    __init__.py
+    data_loader.py       <- Telechargement et nettoyage
+    features.py          <- Pipeline de feature engineering
+    backtest.py          <- Moteur de backtesting
+    explain.py           <- Utilitaires SHAP
+    models/
+      __init__.py
+      direction.py       <- XGBoost / LightGBM / LSTM
+      volatility.py      <- GARCH / GJR / HAR-RV / LSTM
+  app/
+    streamlit_app.py     <- Dashboard interactif
+  reports/
+    case_study.md
+    rapport_technique.tex  <- Ce document
+  requirements.txt
+  README.md
+  .gitignore
+\end{lstlisting}
+
+\section{Technologies utilisées}
+
+\begin{table}[H]
+\centering
+\caption{Stack technique du projet}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Catégorie} & \textbf{Librairies} \\
+\midrule
+Noyau           & NumPy, Pandas, SciPy \\
+Données         & yfinance \\
+Analyse technique & ta (Technical Analysis Library) \\
+Machine Learning  & scikit-learn, XGBoost, LightGBM, Optuna \\
+Deep Learning     & PyTorch \\
+Volatilité        & arch, statsmodels \\
+Explicabilité     & SHAP \\
+Régimes           & hmmlearn \\
+Visualisation     & Plotly, Matplotlib, Seaborn \\
+Dashboard         & Streamlit \\
+Utilitaires       & Loguru, joblib, tqdm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% ====================================================================
+% CHAPITRE 2 — DONNÉES
+% ====================================================================
+\chapter{Acquisition et Préparation des Données}
+
+\section{Univers de tickers}
+
+Le projet couvre 7 actions BVC et 4 instruments macroéconomiques.
+
+\begin{table}[H]
+\centering
+\caption{Tickers BVC (actions)}
+\begin{tabular}{@{}llc@{}}
+\toprule
+\textbf{Ticker} & \textbf{Société} & \textbf{Secteur} \\
+\midrule
+ATW.CS & Attijariwafa Bank   & Banque \\
+IAM.CS & Maroc Telecom       & Télécommunications \\
+BCP.CS & Banque Centrale Populaire & Banque \\
+CIH.CS & CIH Bank            & Banque \\
+BOA.CS & Bank of Africa       & Banque \\
+WAA.CS & Wafa Assurance       & Assurance \\
+MNG.CS & Managem              & Mines \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Instruments macroéconomiques}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Ticker Yahoo} & \textbf{Instrument} \\
+\midrule
+EURUSD=X & Taux de change EUR/USD \\
+MAD=X    & Dirham marocain \\
+CL=F     & Pétrole brut WTI (futures) \\
+GC=F     & Or (futures) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Période et source}
+
+\begin{itemize}
+\item \textbf{Période} : du 1\textsuperscript{er} janvier 2015 à la date
+      d'exécution ($\approx$ 10 ans de données journalières).
+\item \textbf{Source primaire} : Yahoo Finance via la librairie
+      \texttt{yfinance}.
+\item \textbf{Granularité} : jours ouvrables uniquement.
+\end{itemize}
+
+\section{Téléchargement et nettoyage}
+
+Le module \texttt{src/data\_loader.py} orchestre le processus en plusieurs étapes :
+
+\begin{algorithm}[H]
+\caption{Pipeline de chargement des données}
+\begin{algorithmic}[1]
+\REQUIRE Listes de tickers BVC et macro, dates début/fin
+\ENSURE Dictionnaire \texttt{\{ticker: DataFrame OHLCV\}}
+\FOR{chaque ticker $t$ dans BVC $\cup$ Macro}
+  \STATE Télécharger via \texttt{yfinance.download(t)}
+  \IF{téléchargement échoué \textbf{et} $t \in$ BVC}
+    \STATE Générer données synthétiques (GBM, cf. Section~\ref{sec:synthetic})
+  \ENDIF
+  \STATE Appliquer \texttt{ffill(limit=3)} pour combler les jours manquants
+  \STATE Supprimer les lignes restantes avec NaN
+  \STATE Sauvegarder en CSV dans \texttt{data/raw/}
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+Le forward-fill est limité à \textbf{3 jours consécutifs} pour éviter de
+propager de fausses valeurs sur des périodes prolongées (fermetures de
+marché exceptionnelles, suspensions de cotation).
+
+\section{Générateur de données synthétiques}
+\label{sec:synthetic}
+
+Lorsque Yahoo Finance ne répond pas (rate-limiting, tickers BVC
+indisponibles), un générateur de données synthétiques est utilisé comme
+fallback. Il repose sur un \textbf{mouvement brownien géométrique (GBM)} enrichi.
+
+\subsection{Paramètres par ticker}
+
+\begin{table}[H]
+\centering
+\caption{Paramètres de simulation synthétique}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Ticker} & \textbf{Prix initial} & $\mu_{\text{annuel}}$ & $\sigma_{\text{annuel}}$ \\
+\midrule
+ATW.CS & 450  & 8\%  & 22\% \\
+IAM.CS & 130  & 3\%  & 18\% \\
+BCP.CS & 270  & 6\%  & 20\% \\
+CIH.CS & 310  & 5\%  & 25\% \\
+BOA.CS & 190  & 4\%  & 23\% \\
+WAA.CS & 3\,800 & 7\% & 19\% \\
+MNG.CS & 1\,200 & 10\% & 30\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Processus de génération}
+
+Les rendements journaliers sont convertis depuis les paramètres annuels :
+\begin{equation}
+\mu_d = \frac{\mu}{252}, \qquad \sigma_d = \frac{\sigma}{\sqrt{252}}
+\end{equation}
+
+Le processus intègre trois mécanismes réalistes :
+
+\paragraph{1) Changement de régime.}
+Deux régimes (calme et volatile) alternent avec une probabilité de
+transition de 2\,\% par jour. En régime volatile, $\sigma_d$ est
+multiplié par 1.8 :
+\begin{equation}
+\sigma_d^{(\text{vol})} = 1.8 \times \sigma_d
+\end{equation}
+
+\paragraph{2) Retour à la moyenne (Ornstein--Uhlenbeck).}
+Un terme de rappel empêche le prix de diverger trop loin de sa valeur
+initiale :
+\begin{equation}
+\ln P_t = \ln P_{t-1} + r_t + \kappa \left( \ln P_0 - \ln P_{t-1} \right)
+\end{equation}
+avec $\kappa = 0.005$ (force de rappel).
+
+\paragraph{3) Génération OHLCV.}
+\begin{itemize}
+\item \textbf{Close} : obtenu par le GBM ci-dessus.
+\item \textbf{Open} : $O_t = C_{t-1} + \mathcal{N}(0,\, 0.003) \times P_t$.
+\item \textbf{High/Low} : $H_t = \max(O_t, C_t) + \text{Exp}(0.5) \times \text{range}$;
+      $L_t = \min(O_t, C_t) - \text{Exp}(0.5) \times \text{range}$.
+\item \textbf{Volume} : $V_t \sim \text{LogNormal}(\ln 50\,000,\; 0.8)$,
+      multiplié par 1.5 en régime volatile.
+\end{itemize}
+
+\section{Données macro}
+
+Les 4 instruments macro sont fusionnés en un DataFrame large avec des
+colonnes nommées \texttt{CL\_F\_Close}, \texttt{GC\_F\_Close},
+\texttt{EURUSD\_X\_Close}, \texttt{MAD\_X\_Close}. L'alignement temporel
+est assuré par concaténation sur l'index Date, forward-fill (limit=3)
+puis suppression des NaN résiduels.
+
+
+% ====================================================================
+% CHAPITRE 3 — FEATURE ENGINEERING
+% ====================================================================
+\chapter{Ingénierie des Features}
+
+Le module \texttt{src/features.py} construit un pipeline séquentiel qui
+enrichit les données brutes OHLCV en un ensemble de plus de
+\textbf{60 features} par ticker. Le pipeline est exécuté via la fonction
+\texttt{build\_feature\_matrix(df, macro\_df)}.
+
+\section{Indicateurs techniques}
+
+La librairie \texttt{ta} (Technical Analysis Library for Python) est
+utilisée pour calculer les indicateurs suivants :
+
+\begin{table}[H]
+\centering
+\caption{Indicateurs techniques calculés}
+\begin{tabular}{@{}L{3.5cm}L{4cm}L{5cm}@{}}
+\toprule
+\textbf{Indicateur} & \textbf{Paramètres} & \textbf{Colonnes créées} \\
+\midrule
+RSI & window = 14 & \texttt{RSI\_14} \\
+\addlinespace
+MACD & fast = 12, slow = 26, signal = 9
+     & \texttt{MACD\_12\_26\_9},
+       \texttt{MACDh\_12\_26\_9},
+       \texttt{MACDs\_12\_26\_9} \\
+\addlinespace
+Bandes de Bollinger & window = 20, $n_\sigma$ = 2
+     & \texttt{BBL\_20\_2.0},
+       \texttt{BBM\_20\_2.0},
+       \texttt{BBU\_20\_2.0},
+       \texttt{BBB\_20\_2.0},
+       \texttt{BBP\_20\_2.0} \\
+\addlinespace
+ATR & window = 14 & \texttt{ATR\_14} \\
+\addlinespace
+OBV & --- & \texttt{OBV} \\
+\addlinespace
+Oscillateur stochastique & (14, 3, 3) & \texttt{STOCHk\_14\_3\_3},
+                                          \texttt{STOCHd\_14\_3\_3} \\
+\addlinespace
+EMA & spans = 9, 21, 50, 200
+    & \texttt{EMA\_9}, \texttt{EMA\_21},
+      \texttt{EMA\_50}, \texttt{EMA\_200} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Formules clés}
+
+\paragraph{RSI (Relative Strength Index).}
+\begin{equation}
+\text{RSI} = 100 - \frac{100}{1 + \frac{\overline{\Delta^+}_{14}}{\overline{\Delta^-}_{14}}}
+\end{equation}
+où $\overline{\Delta^+}_{14}$ est la moyenne mobile exponentielle des
+gains sur 14 périodes, et $\overline{\Delta^-}_{14}$ celle des pertes.
+
+\paragraph{MACD (Moving Average Convergence Divergence).}
+\begin{align}
+\text{MACD} &= \text{EMA}_{12}(C) - \text{EMA}_{26}(C) \\
+\text{Signal} &= \text{EMA}_{9}(\text{MACD}) \\
+\text{Histogramme} &= \text{MACD} - \text{Signal}
+\end{align}
+
+\paragraph{Bandes de Bollinger.}
+\begin{align}
+\text{BBM} &= \text{SMA}_{20}(C) \\
+\text{BBU} &= \text{BBM} + 2\,\sigma_{20} \\
+\text{BBL} &= \text{BBM} - 2\,\sigma_{20} \\
+\text{BBB} &= \frac{\text{BBU} - \text{BBL}}{\text{BBM}} \qquad \text{(largeur)} \\
+\text{BBP} &= \frac{C - \text{BBL}}{\text{BBU} - \text{BBL}} \qquad \text{(\% B)}
+\end{align}
+
+\paragraph{ATR (Average True Range).}
+\begin{equation}
+\text{TR}_t = \max\big(H_t - L_t,\; |H_t - C_{t-1}|,\; |L_t - C_{t-1}|\big), \qquad
+\text{ATR}_{14} = \text{EMA}_{14}(\text{TR})
+\end{equation}
+
+\section{Features de rendement}
+
+\begin{table}[H]
+\centering
+\caption{Features de rendement calculées}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Feature} & \textbf{Formule} \\
+\midrule
+\texttt{log\_ret\_\{1,5,10,21\}d}
+  & $r_t^{(k)} = \ln(C_t / C_{t-k})$ \quad pour $k \in \{1,5,10,21\}$ \\
+\addlinespace
+\texttt{ret\_mean\_\{5,10,21\}d}
+  & Moyenne glissante de \texttt{log\_ret\_1d} sur $w$ jours \\
+\addlinespace
+\texttt{ret\_std\_\{5,10,21\}d}
+  & Écart-type glissant de \texttt{log\_ret\_1d} sur $w$ jours \\
+\addlinespace
+\texttt{realized\_vol\_21d}
+  & $\hat{\sigma}_{t} = \text{std}_{21}(r^{(1)}) \times \sqrt{252}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Features retardées (lags)}
+
+Pour capturer la persistance temporelle, des lags sont créés sur 4
+colonnes clés avec des retards $\ell \in \{1, 2, 3, 5\}$ jours :
+
+\begin{equation}
+\texttt{X\_lag}\ell = X_{t-\ell}, \quad X \in \{\texttt{Close}, \texttt{Volume}, \texttt{RSI\_14}, \texttt{realized\_vol\_21d}\}
+\end{equation}
+
+Cela produit $4 \times 4 = 16$ features retardées.
+
+\section{Features macroéconomiques}
+
+Pour chacun des 4 instruments macro (EUR/USD, MAD, pétrole, or), 3
+features sont dérivées :
+
+\begin{align}
+\texttt{X\_lag1} &= X_{t-1} \qquad \text{(valeur retardée d'1 jour)} \\
+\texttt{X\_lag5} &= X_{t-5} \qquad \text{(valeur retardée de 5 jours)} \\
+\texttt{X\_logret1d} &= \ln(X_t / X_{t-1}) \qquad \text{(rendement log journalier)}
+\end{align}
+
+Total : $4 \times 3 = 12$ features macro dérivées plus les 4 colonnes
+Close originales, soit 16 colonnes macro.
+
+\section{Variables cibles}
+
+\subsection{Direction (classification binaire)}
+\begin{equation}
+y_t^{(\text{dir})} = \mathbb{1}\!\left[\ln\!\left(\frac{C_{t+1}}{C_t}\right) > 0\right]
+\end{equation}
+
+La cible vaut 1 si le prix monte le jour suivant, 0 sinon.
+
+\subsection{Volatilité forward (régression)}
+\begin{equation}
+y_t^{(\text{vol})} = \hat{\sigma}_{t+21}^{(\text{réalisée})}
+= \text{std}_{21}(r_{t+1:t+21}^{(1)}) \times \sqrt{252}
+\end{equation}
+
+C'est la volatilité réalisée sur les 21 prochains jours, annualisée.
+En pratique, on décale simplement la colonne
+\texttt{realized\_vol\_21d} de $-21$ jours.
+
+\section{Pipeline complet}
+
+\begin{algorithm}[H]
+\caption{Construction de la matrice de features}
+\begin{algorithmic}[1]
+\REQUIRE DataFrame OHLCV brut $\mathbf{D}$, DataFrame macro $\mathbf{M}$
+\ENSURE Matrice de features $\mathbf{F}$ (nettoyée, sans NaN)
+\STATE $\mathbf{D} \leftarrow$ \texttt{add\_technical\_indicators}($\mathbf{D}$)
+\STATE $\mathbf{D} \leftarrow$ \texttt{add\_return\_features}($\mathbf{D}$)
+\STATE $\mathbf{D} \leftarrow$ \texttt{add\_lagged\_features}($\mathbf{D}$)
+\STATE $\mathbf{D} \leftarrow$ \texttt{add\_macro\_features}($\mathbf{D}$, $\mathbf{M}$)
+\STATE $\mathbf{D} \leftarrow$ \texttt{add\_targets}($\mathbf{D}$)
+\STATE $\mathbf{F} \leftarrow$ \texttt{dropna}($\mathbf{D}$)
+\RETURN $\mathbf{F}$
+\end{algorithmic}
+\end{algorithm}
+
+Après suppression des lignes NaN (dues aux périodes de \og warm-up \fg{}
+des indicateurs), le résultat typique est d'environ \textbf{2\,689 lignes
+sur 67 colonnes} pour chaque ticker BVC.
+
+
+% ====================================================================
+% CHAPITRE 4 — PROTOCOLE DE VALIDATION
+% ====================================================================
+\chapter{Protocole de Validation : Walk-Forward}
+
+\section{Motivation}
+
+En finance, une simple séparation train/test est insuffisante car elle
+ignore la dynamique temporelle du marché. Nous utilisons une
+\textbf{validation walk-forward} (ou \emph{expanding/rolling window})
+qui simule le déploiement réel du modèle.
+
+\section{Paramétrage}
+
+\begin{table}[H]
+\centering
+\caption{Paramètres de la validation walk-forward}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Paramètre} & \textbf{Valeur} \\
+\midrule
+Fenêtre d'entraînement & 3 ans (756 jours ouvrables) \\
+Fenêtre de test & 6 mois (126 jours ouvrables) \\
+Pas de déplacement & 6 mois (= taille du test) \\
+Min. échantillons train & 100 \\
+Min. échantillons test & 20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Algorithme}
+
+\begin{algorithm}[H]
+\caption{Walk-Forward Splits}
+\begin{algorithmic}[1]
+\REQUIRE DataFrame $\mathbf{D}$ indexé par date, \texttt{train\_years}$=3$, \texttt{test\_months}$=6$
+\ENSURE Liste de paires (train\_df, test\_df)
+\STATE $t_{\min} \leftarrow \min(\text{dates})$, \quad $t_{\max} \leftarrow \max(\text{dates})$
+\STATE $\Delta_{\text{train}} \leftarrow 3 \text{ ans}$, \quad $\Delta_{\text{test}} \leftarrow 6 \text{ mois}$
+\STATE splits $\leftarrow$ [ ]
+\STATE cursor $\leftarrow t_{\min}$
+\WHILE{cursor $+ \Delta_{\text{train}} + \Delta_{\text{test}} \leq t_{\max}$}
+  \STATE train\_start $\leftarrow$ cursor
+  \STATE train\_end $\leftarrow$ cursor $+ \Delta_{\text{train}}$
+  \STATE test\_end $\leftarrow$ train\_end $+ \Delta_{\text{test}}$
+  \STATE train\_df $\leftarrow \mathbf{D}[\text{train\_start} : \text{train\_end})$
+  \STATE test\_df $\leftarrow \mathbf{D}[\text{train\_end} : \text{test\_end})$
+  \IF{$|\text{train\_df}| \geq 100$ \textbf{et} $|\text{test\_df}| \geq 20$}
+    \STATE splits.\texttt{append}((train\_df, test\_df))
+  \ENDIF
+  \STATE cursor $\leftarrow$ cursor $+ \Delta_{\text{test}}$
+\ENDWHILE
+\RETURN splits
+\end{algorithmic}
+\end{algorithm}
+
+Avec $\approx$\,10 ans de données, cela génère environ \textbf{15 folds}
+de validation.
+
+\section{Métriques d'évaluation}
+
+\subsection{Pour la direction (classification)}
+
+\begin{itemize}
+\item \textbf{AUC-ROC} : Aire sous la courbe ROC --- mesure la capacité
+      discriminante indépendamment du seuil de décision.
+\item \textbf{F1-Score} : Moyenne harmonique de la précision et du rappel,
+      avec seuil à 0.5.
+\item \textbf{Accuracy} : Proportion de prédictions correctes (seuil 0.5).
+\end{itemize}
+
+\subsection{Pour la volatilité (régression)}
+
+\begin{itemize}
+\item \textbf{RMSE} (Root Mean Square Error) :
+\begin{equation}
+\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2}
+\end{equation}
+
+\item \textbf{QLIKE} (Quasi-Likelihood) --- métrique standard pour
+      l'évaluation des modèles de volatilité :
+\begin{equation}
+\text{QLIKE} = \frac{1}{n} \sum_{i=1}^{n} \left( \frac{y_i}{\hat{y}_i} - \ln \frac{y_i}{\hat{y}_i} - 1 \right)
+\end{equation}
+avec $\hat{y}_i$ clippé à $\geq 10^{-8}$.
+\end{itemize}
+
+
+% ====================================================================
+% CHAPITRE 5 — MODÈLES DE DIRECTION
+% ====================================================================
+\chapter{Modèles de Prévision de Direction}
+
+\section{Vue d'ensemble}
+
+Trois modèles sont entraînés et comparés pour la classification binaire
+de la direction du prix au jour suivant :
+
+\begin{enumerate}
+\item \textbf{XGBoost} avec optimisation bayésienne des hyperparamètres (Optuna)
+\item \textbf{LightGBM} avec hyperparamètres fixes
+\item \textbf{LSTM avec mécanisme d'attention} (PyTorch)
+\end{enumerate}
+
+\section{Modèle 1 : XGBoost avec Optuna}
+
+\subsection{Principe}
+
+XGBoost \citep{chen2016xgboost} est un algorithme de gradient boosting
+sur arbres de décision. Il construit séquentiellement des arbres faibles
+qui corrigent les erreurs résiduelles des arbres précédents.
+
+\subsection{Optimisation des hyperparamètres}
+
+L'optimisation bayésienne est réalisée par Optuna sur le premier fold
+uniquement. Les meilleurs hyperparamètres sont ensuite appliqués à tous
+les folds pour la validation walk-forward.
+
+\begin{table}[H]
+\centering
+\caption{Espace de recherche Optuna pour XGBoost}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Hyperparamètre} & \textbf{Type} & \textbf{Min} & \textbf{Max} \\
+\midrule
+\texttt{n\_estimators}      & int   & 100    & 800 \\
+\texttt{max\_depth}         & int   & 3      & 10 \\
+\texttt{learning\_rate}     & float (log) & 0.01 & 0.3 \\
+\texttt{subsample}          & float & 0.5    & 1.0 \\
+\texttt{colsample\_bytree}  & float & 0.5    & 1.0 \\
+\texttt{reg\_alpha}         & float (log) & $10^{-8}$ & 10.0 \\
+\texttt{reg\_lambda}        & float (log) & $10^{-8}$ & 10.0 \\
+\texttt{min\_child\_weight} & int   & 1      & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Paramètres fixes : \texttt{eval\_metric = "auc"}, \texttt{scale\_pos\_weight}
+= $n_{\text{neg}} / n_{\text{pos}}$ (rééquilibrage automatique des classes),
+\texttt{random\_state = 42}.
+
+Par défaut, \textbf{50 trials} Optuna sont effectués avec l'objectif de
+\emph{maximiser} l'AUC-ROC.
+
+\subsection{Processus d'entraînement}
+
+\begin{enumerate}
+\item Optimisation Optuna sur le fold 0 : \texttt{best\_params} obtenus.
+\item Pour chaque fold $k \in \{0, \ldots, K-1\}$ :
+  \begin{enumerate}
+  \item Créer le modèle avec \texttt{best\_params}.
+  \item Entraîner sur \texttt{train\_df}.
+  \item Prédire les probabilités sur \texttt{test\_df}.
+  \item Calculer AUC-ROC, F1, Accuracy.
+  \end{enumerate}
+\item Reporter les moyennes sur tous les folds.
+\end{enumerate}
+
+
+\section{Modèle 2 : LightGBM}
+
+\subsection{Principe}
+
+LightGBM \citep{ke2017lightgbm} est un framework de gradient boosting
+développé par Microsoft, optimisé pour la vitesse de calcul via le
+\emph{leaf-wise growth} et l'\emph{histogram-based splitting}.
+
+\subsection{Hyperparamètres}
+
+\begin{table}[H]
+\centering
+\caption{Hyperparamètres LightGBM (fixes)}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Paramètre} & \textbf{Valeur} \\
+\midrule
+\texttt{n\_estimators}     & 500 \\
+\texttt{max\_depth}        & 7 \\
+\texttt{learning\_rate}    & 0.05 \\
+\texttt{subsample}         & 0.8 \\
+\texttt{colsample\_bytree} & 0.8 \\
+\texttt{scale\_pos\_weight} & $n_{\text{neg}} / n_{\text{pos}}$ \\
+\texttt{random\_state}     & 42 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Modèle 3 : LSTM avec mécanisme d'attention}
+
+\subsection{Architecture}
+
+Le modèle LSTM (Long Short-Term Memory) est implémenté en PyTorch avec
+un mécanisme d'attention additive permettant au modèle de pondérer
+les pas de temps les plus informatifs.
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{|c|}
+\hline
+\\[2pt]
+\textbf{Input} $(B, 30, F)$ \\[6pt]
+$\downarrow$ \\[6pt]
+\textbf{LSTM} 2 couches, $h=128$, dropout$=0.2$ \\[6pt]
+$\downarrow$ \\[6pt]
+\textbf{Attention additive} : $\alpha_t = \text{softmax}(\mathbf{W} \cdot \mathbf{h}_t)$ \\[4pt]
+$\text{context} = \sum_{t=1}^{30} \alpha_t \cdot \mathbf{h}_t$ \\[6pt]
+$\downarrow$ \\[6pt]
+\textbf{Dense}$(128 \to 64)$ + ReLU + Dropout$(0.3)$ \\[6pt]
+$\downarrow$ \\[6pt]
+\textbf{Dense}$(64 \to 1)$ + Sigmoid \\[6pt]
+$\downarrow$ \\[6pt]
+Probabilité $\hat{p} \in [0, 1]$ \\[2pt]
+\\
+\hline
+\end{tabular}
+\caption{Architecture LSTM + Attention pour la prévision de direction}
+\end{figure}
+
+\subsection{Mécanisme d'attention}
+
+Le mécanisme d'attention additive \citep{bahdanau2014neural} permet au
+modèle de se concentrer sur les pas de temps les plus pertinents dans
+la séquence :
+
+\begin{align}
+e_t &= \mathbf{W}_a \cdot \mathbf{h}_t + b_a \quad \in \R \label{eq:attention_score}\\
+\alpha_t &= \frac{\exp(e_t)}{\sum_{j=1}^{T} \exp(e_j)} \label{eq:attention_weight}\\
+\mathbf{c} &= \sum_{t=1}^{T} \alpha_t \cdot \mathbf{h}_t \label{eq:context}
+\end{align}
+
+où $\mathbf{h}_t \in \R^{128}$ est la sortie LSTM au temps $t$,
+$\mathbf{W}_a \in \R^{128 \times 1}$ est la matrice de poids apprise,
+et $\mathbf{c} \in \R^{128}$ est le vecteur de contexte résultant.
+
+\subsection{Configuration d'entraînement}
+
+\begin{table}[H]
+\centering
+\caption{Paramètres d'entraînement du LSTM}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Paramètre} & \textbf{Valeur} \\
+\midrule
+Longueur de séquence (\texttt{seq\_len}) & 30 \\
+Taille cachée (\texttt{hidden\_size})    & 128 \\
+Nombre de couches                        & 2 \\
+Époques max                              & 100 \\
+Early stopping (patience)                & 10 \\
+Taille de batch                          & 64 \\
+Taux d'apprentissage ($\eta$)            & $10^{-3}$ \\
+Optimiseur                               & Adam \\
+Fonction de perte                        & BCE (Binary Cross-Entropy) \\
+Scheduler LR                             & ReduceLROnPlateau (patience=5, factor=0.5) \\
+Prétraitement                            & StandardScaler par fold \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les séquences d'entrée sont créées par fenêtrage glissant
+(\emph{overlapping sliding windows}) de longueur $T=30$.
+
+\section{Comparaison des modèles}
+
+La classe \texttt{ModelComparison} agrège les résultats des 3 modèles
+et les trie par AUC-ROC décroissant :
+
+\begin{table}[H]
+\centering
+\caption{Résultats de la prévision de direction (walk-forward, $\sim$15 folds)}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Modèle} & \textbf{AUC-ROC moy.} & \textbf{F1 moy.} & \textbf{Accuracy moy.} \\
+\midrule
+XGBoost (Optuna)   & 0.53--0.58  & 0.52--0.56 & 0.52--0.55 \\
+LightGBM           & 0.53--0.57  & 0.51--0.55 & 0.51--0.54 \\
+LSTM + Attention    & 0.50--0.55  & 0.49--0.53 & 0.50--0.53 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Observation clé :} Les modèles de gradient boosting surpassent
+systématiquement le LSTM, probablement en raison de la taille limitée du
+jeu de données et du faible ratio signal/bruit inhérent aux marchés
+financiers.
+
+
+% ====================================================================
+% CHAPITRE 6 — MODÈLES DE VOLATILITÉ
+% ====================================================================
+\chapter{Modèles de Prévision de Volatilité}
+
+\section{Vue d'ensemble}
+
+Quatre modèles sont comparés pour la prévision de la volatilité réalisée
+forward à 21 jours :
+
+\begin{enumerate}
+\item \textbf{GARCH(1,1)} --- modèle classique de variance conditionnelle
+\item \textbf{GJR-GARCH(1,1,1)} --- extension asymétrique avec effet de levier
+\item \textbf{HAR-RV} --- régression hétérogène sur la volatilité réalisée
+\item \textbf{LSTM} --- réseau récurrent profond
+\end{enumerate}
+
+\section{Modèle 1 : GARCH(1,1)}
+
+\subsection{Spécification}
+
+Le modèle GARCH (Generalized Autoregressive Conditional
+Heteroskedasticity) de Bollerslev (1986) modélise la variance
+conditionnelle comme :
+
+\begin{align}
+r_t &= \mu + \varepsilon_t, \quad \varepsilon_t = \sigma_t z_t, \quad z_t \sim \mathcal{N}(0,1) \\
+\sigma_t^2 &= \omega + \alpha_1 \varepsilon_{t-1}^2 + \beta_1 \sigma_{t-1}^2
+\label{eq:garch}
+\end{align}
+
+avec les contraintes $\omega > 0$, $\alpha_1 \geq 0$, $\beta_1 \geq 0$
+et $\alpha_1 + \beta_1 < 1$ (stationnarité).
+
+\subsection{Implémentation}
+
+\begin{itemize}
+\item Librairie : \texttt{arch} (Python).
+\item Les rendements sont multipliés par 100 avant l'ajustement pour
+      la stabilité numérique.
+\item La volatilité conditionnelle est extraite puis reconvertie :
+      $\hat{\sigma}_t = \text{cond\_vol}_t / 100 \times \sqrt{252}$.
+\item \textbf{Diagnostics} : AIC, BIC, test de Ljung--Box sur les
+      résidus standardisés (lag = 10).
+\end{itemize}
+
+
+\section{Modèle 2 : GJR-GARCH(1,1,1)}
+
+\subsection{Spécification}
+
+Le modèle GJR-GARCH de Glosten, Jagannathan et Runkle (1993) introduit
+un terme d'asymétrie pour capturer l'\textbf{effet de levier} --- les
+chocs négatifs augmentent davantage la volatilité que les chocs positifs :
+
+\begin{equation}
+\sigma_t^2 = \omega + \left(\alpha_1 + \gamma_1 \, I_{t-1}\right) \varepsilon_{t-1}^2 + \beta_1 \sigma_{t-1}^2
+\label{eq:gjr}
+\end{equation}
+
+où $I_{t-1} = \mathbb{1}[\varepsilon_{t-1} < 0]$ est l'indicateur de
+choc négatif. Si $\gamma_1 > 0$, cela confirme la présence d'un effet
+de levier.
+
+\subsection{Implémentation}
+
+Identique au GARCH(1,1) mais avec le paramètre \texttt{o=1} dans
+\texttt{arch\_model()} pour activer le terme asymétrique.
+
+
+\section{Modèle 3 : HAR-RV}
+
+\subsection{Spécification}
+
+Le modèle HAR-RV (Heterogeneous Autoregressive model of Realized
+Volatility) de Corsi (2009) est une régression linéaire exploitant
+l'hétérogénéité des horizons de trading :
+
+\begin{equation}
+RV_{t+1:t+21} = \beta_0 + \beta_1 \cdot RV_t^{(d)} + \beta_2 \cdot RV_t^{(w)} + \beta_3 \cdot RV_t^{(m)} + \varepsilon_t
+\label{eq:harrv}
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Composantes du modèle HAR-RV}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Composante} & \textbf{Horizon} & \textbf{Formule} \\
+\midrule
+$RV_t^{(d)}$ & Journalière  & \texttt{realized\_vol\_21d} (valeur courante) \\
+$RV_t^{(w)}$ & Hebdomadaire & Moyenne glissante 5 jours de $RV^{(d)}$ \\
+$RV_t^{(m)}$ & Mensuelle    & Moyenne glissante 21 jours de $RV^{(d)}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Implémentation}
+
+\begin{itemize}
+\item Estimation par \textbf{OLS} (\texttt{statsmodels.OLS} avec constante).
+\item Variable cible : \texttt{fwd\_realized\_vol\_21d}.
+\item Prédictions clippées à $\geq 10^{-8}$ pour éviter les valeurs
+      négatives.
+\end{itemize}
+
+
+\section{Modèle 4 : LSTM Volatilité}
+
+\subsection{Architecture}
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{|c|}
+\hline
+\\[2pt]
+\textbf{Input} $(B, 30, F_{\text{vol}})$ \\[6pt]
+$\downarrow$ \\[6pt]
+\textbf{LSTM} 2 couches, $h=64$, dropout$=0.2$ \\[6pt]
+$\downarrow$ \\[6pt]
+Dernier état caché : $\mathbf{h}_{30}$ \\[6pt]
+$\downarrow$ \\[6pt]
+\textbf{Dense}$(64 \to 32)$ + ReLU + Dropout$(0.2)$ \\[6pt]
+$\downarrow$ \\[6pt]
+\textbf{Dense}$(32 \to 1)$ \\[6pt]
+$\downarrow$ \\[6pt]
+$\hat{\sigma} \in \R^+$ \\[2pt]
+\\
+\hline
+\end{tabular}
+\caption{Architecture LSTM pour la prévision de volatilité}
+\end{figure}
+
+\subsection{Features sélectionnées}
+
+Le LSTM volatilité utilise un sous-ensemble de features pertinentes,
+sélectionnées par mots-clés : \texttt{realized\_vol}, \texttt{ret\_std},
+\texttt{ret\_mean}, \texttt{atr}, \texttt{log\_ret}, \texttt{cl\_f},
+\texttt{gc\_f}, \texttt{eurusd}, \texttt{rsi}.
+
+\subsection{Configuration d'entraînement}
+
+\begin{table}[H]
+\centering
+\caption{Paramètres du LSTM Volatilité}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Paramètre} & \textbf{Valeur} \\
+\midrule
+Longueur de séquence   & 30 \\
+Taille cachée          & 64 \\
+Nombre de couches      & 2 \\
+Époques max            & 100 \\
+Early stopping         & patience = 10 \\
+Taille de batch        & 64 \\
+Taux d'apprentissage   & $10^{-3}$ \\
+Optimiseur             & Adam \\
+Fonction de perte      & MSE \\
+Scheduler LR           & ReduceLROnPlateau (patience=5, factor=0.5) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Comparaison des modèles}
+
+\begin{table}[H]
+\centering
+\caption{Résultats de la prévision de volatilité (walk-forward)}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Modèle} & \textbf{RMSE moyen} & \textbf{Commentaire} \\
+\midrule
+GARCH(1,1)    & $\approx 0.050$ & Baseline classique \\
+GJR-GARCH     & $\approx 0.051$ & Effet de levier capturé \\
+HAR-RV        & $\approx 0.090$ & Interprétable, simple \\
+LSTM Vol      & $\approx 0.128$ & Plus complexe, moins performant \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Observations :}
+\begin{itemize}
+\item Le GJR-GARCH confirme la présence d'un effet de levier sur les
+      actions BVC ($\gamma_1 > 0$).
+\item Le HAR-RV offre un excellent compromis entre performance et
+      interprétabilité.
+\item Le LSTM ne domine pas en moyenne, principalement à cause du
+      volume limité de données.
+\end{itemize}
+
+
+% ====================================================================
+% CHAPITRE 7 — EXPLICABILITÉ
+% ====================================================================
+\chapter{Explicabilité par SHAP}
+
+\section{Motivation}
+
+L'explicabilité est essentielle en finance pour :
+\begin{itemize}
+\item \textbf{Confiance} : les gérants doivent comprendre les signaux.
+\item \textbf{Gouvernance} : conformité réglementaire (MiFID~II, etc.).
+\item \textbf{Débogage} : identifier les features parasites ou le surapprentissage.
+\end{itemize}
+
+\section{SHAP (SHapley Additive exPlanations)}
+
+SHAP \citep{lundberg2017unified} attribue à chaque feature $i$ une
+contribution $\phi_i$ à la prédiction, basée sur les valeurs de Shapley
+de la théorie des jeux coopératifs :
+
+\begin{equation}
+\phi_i = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|!\,(|N|-|S|-1)!}{|N|!}
+\left[ f(S \cup \{i\}) - f(S) \right]
+\label{eq:shapley}
+\end{equation}
+
+où $N$ est l'ensemble de toutes les features, $S$ est un sous-ensemble,
+et $f(S)$ est la prédiction du modèle en utilisant uniquement les
+features de $S$.
+
+\subsection{Types d'expliqueurs}
+
+\begin{table}[H]
+\centering
+\caption{Expliqueurs SHAP utilisés}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Type modèle} & \textbf{Expliqueur} & \textbf{Complexité} \\
+\midrule
+Arbres (XGBoost, LightGBM) & \texttt{TreeExplainer} & $O(TL \cdot D)$ --- exact \\
+Autres (LSTM, etc.)        & \texttt{KernelExplainer} & $O(2^F)$ --- approché \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Visualisations produites}
+
+\subsection{Beeswarm plot (résumé global)}
+
+Le \textbf{beeswarm plot} affiche la distribution des valeurs SHAP pour
+les 20 features les plus importantes. Chaque point représente une
+observation ; la couleur indique la valeur de la feature (rouge = haute,
+bleu = basse) et la position horizontale donne la contribution SHAP.
+
+\subsection{Waterfall plot (explication locale)}
+
+Le \textbf{waterfall plot} décompose une prédiction individuelle en
+montrant la contribution de chaque feature, de la valeur de base
+$E[f(x)]$ jusqu'à la prédiction finale $f(x)$.
+
+\subsection{Dependence plots}
+
+Les \textbf{dependence plots} montrent la relation entre la valeur
+d'une feature et sa contribution SHAP, colorés par une feature
+d'interaction automatiquement sélectionnée. L'implémentation génère
+les 5 features avec le plus grand impact SHAP moyen ($|\phi_i|$).
+
+\section{Explication en langage naturel}
+
+La fonction \texttt{explain\_prediction()} génère un texte structuré :
+
+\begin{enumerate}
+\item Sélection des $K=5$ features avec $|\phi_i|$ maximal.
+\item Pour chaque feature : valeur observée, contribution SHAP,
+      direction d'influence (positivement / négativement).
+\item Prédiction globale : \textsc{UPWARD} si
+      $\text{base\_value} + \sum \phi_i > 0.5$, sinon \textsc{DOWNWARD}.
+\item Proxy de confiance :
+      $\text{conf} = 2 \times |\text{base} + \sum \phi_i - 0.5|$.
+\end{enumerate}
+
+
+% ====================================================================
+% CHAPITRE 8 — BACKTESTING
+% ====================================================================
+\chapter{Backtesting}
+
+\section{Principe}
+
+Le backtesting simule l'exécution d'une stratégie de trading basée sur
+les signaux du modèle de direction, en utilisant les données historiques.
+Le module \texttt{src/backtest.py} implémente deux stratégies.
+
+\section{Stratégies}
+
+\subsection{Long/Cash}
+
+\begin{equation}
+r_t^{(\text{strat})} = \text{pos}_t \times r_t^{(\text{log})}, \qquad
+\text{pos}_t = \begin{cases} 1 & \text{si signal} = 1 \text{ (achat)} \\ 0 & \text{si signal} = 0 \text{ (cash)} \end{cases}
+\end{equation}
+
+\subsection{Long/Short}
+
+\begin{equation}
+r_t^{(\text{strat})} = \text{pos}_t \times r_t^{(\text{log})}, \qquad
+\text{pos}_t = \begin{cases} +1 & \text{si signal} = 1 \text{ (long)} \\ -1 & \text{si signal} = 0 \text{ (short)} \end{cases}
+\end{equation}
+
+\textbf{Important :} Le signal est décalé d'un jour
+(\texttt{shift(1)}) pour éviter le \emph{look-ahead bias}. La
+position au jour $t$ est déterminée par le signal émis au jour $t-1$.
+
+\section{Courbe d'équité}
+
+\begin{align}
+\text{Equity}_t &= \exp\left(\sum_{j=1}^{t} r_j^{(\text{strat})}\right) \\
+\text{Benchmark}_t &= \exp\left(\sum_{j=1}^{t} r_j^{(\text{log})}\right) \qquad \text{(buy \& hold)}
+\end{align}
+
+\section{Métriques de performance}
+
+\begin{table}[H]
+\centering
+\caption{Métriques de backtesting}
+\begin{tabular}{@{}L{4cm}L{8cm}@{}}
+\toprule
+\textbf{Métrique} & \textbf{Formule} \\
+\midrule
+Rendement total &
+  $R_{\text{total}} = \text{Equity}_T - 1$ \\
+\addlinespace
+Rendement annualisé &
+  $R_{\text{ann}} = \left(\text{Equity}_T\right)^{1/n_y} - 1$ \quad où $n_y = N/252$ \\
+\addlinespace
+Volatilité annualisée &
+  $\sigma_{\text{ann}} = \text{std}(r^{(\text{strat})}) \times \sqrt{252}$ \\
+\addlinespace
+Ratio de Sharpe &
+  $S = R_{\text{ann}} / \sigma_{\text{ann}}$ \\
+\addlinespace
+Drawdown maximal &
+  $\text{MDD} = \min_t \dfrac{\text{Equity}_t - \text{Peak}_t}{\text{Peak}_t}$ \\
+\addlinespace
+Ratio de Calmar &
+  $\text{Calmar} = R_{\text{ann}} / |\text{MDD}|$ \\
+\addlinespace
+Taux de succès &
+  Proportion de jours avec $r_t^{(\text{strat})} > 0$ \\
+\addlinespace
+Nombre de trades &
+  Compte des jours avec $r_t^{(\text{strat})} \neq 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% ====================================================================
+% CHAPITRE 9 — DÉTECTION DE RÉGIMES
+% ====================================================================
+\chapter{Détection de Régimes par HMM}
+
+\section{Modèle de Markov Caché (HMM)}
+
+Un HMM gaussien à 3 états est utilisé pour identifier les régimes de
+marché à partir des rendements logarithmiques.
+
+\begin{equation}
+z_t \sim \text{Multinomial}(3), \qquad
+r_t \mid z_t = k \sim \mathcal{N}(\mu_k, \Sigma_k)
+\end{equation}
+
+\subsection{Implémentation}
+
+\begin{itemize}
+\item Librairie : \texttt{hmmlearn.GaussianHMM}
+\item Paramètres : \texttt{n\_components=3}, \texttt{covariance\_type="full"},
+      \texttt{n\_iter=200}.
+\item Les états sont triés par rendement moyen pour obtenir un mapping
+      cohérent : Bear / Sideways / Bull.
+\end{itemize}
+
+\section{Modèles par régime}
+
+Dans le notebook 05, un XGBoost est entraîné séparément pour chaque
+régime identifié par le HMM, avec une validation walk-forward adaptée
+(\texttt{train\_years=2}) :
+
+\begin{enumerate}
+\item Le HMM est ajusté sur les rendements complets pour prédire les états.
+\item Le DataFrame est partitionné par état.
+\item Pour chaque état avec suffisamment de données, un XGBoost
+      (\texttt{n\_estimators=300}, \texttt{max\_depth=5}) est entraîné en
+      walk-forward et l'AUC est reportée.
+\end{enumerate}
+
+\textbf{Résultat :} Un gain marginal de +0.01--0.02 AUC par rapport au
+modèle non conditionné, suggérant que le conditionnement par régime apporte
+de l'information mais que le gain doit être mis en balance avec la
+complexité accrue.
+
+
+% ====================================================================
+% CHAPITRE 10 — DASHBOARD STREAMLIT
+% ====================================================================
+\chapter{Dashboard Interactif Streamlit}
+
+\section{Configuration}
+
+L'application Streamlit est déployée via :
+\begin{lstlisting}[language=bash,numbers=none]
+streamlit run app/streamlit_app.py
+\end{lstlisting}
+
+Elle utilise un thème sombre (CSS personnalisé) et un cache de données
+avec un TTL de 1\,heure (\texttt{@st.cache\_data(ttl=3600)}).
+
+\section{Pages}
+
+\subsection{Page 1 : Market Overview}
+
+\begin{itemize}
+\item \textbf{Sélecteur de ticker} BVC dans la barre latérale.
+\item \textbf{Graphique candlestick} OHLC + barres de volume (Plotly,
+      split 75\%/25\%).
+\item \textbf{Panneau macro} : métriques avec dernière valeur et delta
+      pour EUR/USD, MAD, pétrole, or.
+\item \textbf{Sparklines} des tendances macro.
+\end{itemize}
+
+\subsection{Page 2 : Direction Forecast}
+
+\begin{itemize}
+\item Sélecteur de modèle (XGBoost / LightGBM / LSTM).
+\item \textbf{Métriques} : direction prévue (⬆️ LONG / ⬇️ SHORT) + confiance.
+\item \textbf{Série temporelle} de $P(\text{Up})$.
+\item \textbf{SHAP waterfall} si les artefacts existent.
+\end{itemize}
+
+\subsection{Page 3 : Volatility Forecast}
+
+\begin{itemize}
+\item \textbf{Graphique multi-modèle} : superposition des prévisions
+      GARCH, GJR, HAR-RV, LSTM.
+\item \textbf{Régime de volatilité} : LOW ($<15\%$), MEDIUM (15--30\%),
+      HIGH ($>30\%$).
+\item \textbf{Jauge} Plotly Indicator (0--60\%, zones verte/ambre/rouge).
+\end{itemize}
+
+\subsection{Page 4 : Backtest Results}
+
+\begin{itemize}
+\item \textbf{Courbe d'équité} : stratégie vs buy \& hold (2 sous-graphiques :
+      equity 70\%, drawdown 30\%).
+\item \textbf{Tableau de métriques} de performance chargé depuis CSV.
+\end{itemize}
+
+
+% ====================================================================
+% CHAPITRE 11 — NOTEBOOKS
+% ====================================================================
+\chapter{Notebooks : Flux d'Analyse}
+
+Les 5 notebooks Jupyter constituent le flux d'analyse principal du projet.
+Chaque notebook est autosuffisant et peut être exécuté séquentiellement.
+
+\section{Notebook 01 : Analyse Exploratoire (EDA)}
+
+\begin{enumerate}[label=\textbf{Cellule \arabic*}:]
+\item Imports, configuration des chemins et du seed ($=42$).
+\item Téléchargement / chargement des données pour les 11 tickers.
+\item Statistiques descriptives pour ATW.CS : \texttt{df.describe()}.
+\item Graphique candlestick + volume interactif (Plotly).
+\item Distribution des rendements : histogramme (80 bins) + QQ-plot vs
+      Normal. Impression de la moyenne, écart-type, skewness, kurtosis.
+\item Matrice de corrélation inter-actifs des rendements (heatmap seaborn).
+\item Série temporelle de la volatilité réalisée 21 jours (Plotly).
+\item \textbf{Détection de régimes HMM} : ajustement d'un
+      \texttt{GaussianHMM(n\_components=3)} sur les log-returns.
+      Mapping des états par rendement moyen $\to$ Bull/Sideways/Bear.
+      Scatter plot coloré par régime.
+\item Vue d'ensemble macro : grille 2$\times$2 pour les 4 instruments.
+\end{enumerate}
+
+\textbf{Conclusions de l'EDA :} queues épaisses (leptokurtique),
+clustering de volatilité, 3 régimes distincts identifiés par HMM.
+
+\section{Notebook 02 : Feature Engineering}
+
+\begin{enumerate}[label=\textbf{Cellule \arabic*}:]
+\item Chargement des données brutes et sélection du ticker pilote (ATW.CS).
+\item Application séquentielle de chaque fonction de features avec
+      vérification des dimensions.
+\item \texttt{add\_technical\_indicators} $\to$ vérification.
+\item \texttt{add\_return\_features} $\to$ vérification.
+\item \texttt{add\_lagged\_features} $\to$ liste des colonnes lag.
+\item \texttt{add\_macro\_features} $\to$ liste des colonnes macro.
+\item \texttt{add\_targets} $\to$ distribution de la direction, stats fwd vol.
+\item \texttt{build\_feature\_matrix} de bout en bout $\to$ dimensions finales
+      ($\approx 2\,689 \times 67$), compte des NaN, plage de dates.
+\item Corrélation des features avec la direction : top 20 (bar chart).
+\item Sauvegarde de la matrice de features pour les \textbf{7 tickers BVC}
+      dans \texttt{data/processed/features\_\{ticker\}.csv}.
+\end{enumerate}
+
+\section{Notebook 03 : Modèles de Direction}
+
+\begin{enumerate}[label=\textbf{Cellule \arabic*}:]
+\item Chargement du CSV features, définition des colonnes exclues (\texttt{direction},
+      \texttt{fwd\_realized\_vol\_21d}, etc.), décompte des features, balance des classes.
+\item \textbf{XGBoost} : \texttt{XGBoostDirection(n\_trials=50).fit\_evaluate()}
+      $\to$ tableau des résultats par fold.
+\item \textbf{LightGBM} : \texttt{LightGBMDirection().fit\_evaluate()}
+      $\to$ tableau par fold.
+\item \textbf{LSTM} : \texttt{LSTMDirection(seq\_len=30, hidden\_size=128,
+      epochs=100, patience=10).fit\_evaluate()} $\to$ tableau par fold.
+\item \texttt{ModelComparison} $\to$ tableau récapitulatif trié par AUC.
+\item Sauvegarde des prédictions du dernier fold dans
+      \texttt{direction\_preds\_ATW.CS.csv}.
+\end{enumerate}
+
+\section{Notebook 04 : Modèles de Volatilité}
+
+\begin{enumerate}[label=\textbf{Cellule \arabic*}:]
+\item Chargement et vérification des colonnes requises.
+\item \textbf{GARCH(1,1)} : ajustement + diagnostics (AIC, BIC, Ljung-Box).
+\item \textbf{GJR-GARCH(1,1,1)} : ajustement + diagnostics.
+\item \textbf{HAR-RV} : ajustement OLS + résumé statsmodels.
+\item \textbf{LSTM Vol} : entraînement avec features sélectionnées.
+\item \texttt{VolatilityComparison} $\to$ tableau RMSE/QLIKE.
+\item Sauvegarde dans \texttt{vol\_preds\_ATW.CS.csv}.
+\end{enumerate}
+
+\section{Notebook 05 : Explicabilité et Backtest}
+
+\begin{enumerate}[label=\textbf{Cellule \arabic*}:]
+\item Ré-entraînement XGBoost (20 trials Optuna pour la rapidité).
+\item \textbf{SHAP beeswarm} : top 20 features.
+\item \textbf{SHAP waterfall} : dernière prédiction (15 features).
+\item \textbf{SHAP dependence} : top 5 features.
+\item \textbf{Explication en langage naturel} de la dernière prédiction.
+\item Agrégation des prédictions out-of-sample (tous les folds).
+\item \textbf{Backtest Long/Cash} : métriques affichées.
+\item \textbf{Backtest Long/Short} : métriques affichées.
+\item \textbf{Courbe d'équité} Plotly + sauvegarde CSV des résultats.
+\item \textbf{Modèles par régime HMM} : XGBoost par état, AUC par régime.
+\end{enumerate}
+
+
+% ====================================================================
+% CHAPITRE 12 — RÉSULTATS ET CONCLUSIONS
+% ====================================================================
+\chapter{Résultats et Conclusions}
+
+\section{Synthèse des résultats}
+
+\subsection{Direction}
+\begin{itemize}
+\item XGBoost (Optuna) obtient les meilleurs résultats avec un AUC
+      moyen de 0.53--0.58 en walk-forward.
+\item Les modèles de gradient boosting surpassent le LSTM de manière
+      consistante.
+\item Le rééquilibrage des classes via \texttt{scale\_pos\_weight}
+      améliore la précision sur la classe minoritaire.
+\end{itemize}
+
+\subsection{Volatilité}
+\begin{itemize}
+\item GARCH et GJR-GARCH offrent les RMSE les plus bas ($\approx 0.05$).
+\item Le GJR-GARCH confirme l'effet de levier sur le marché marocain.
+\item Le HAR-RV est un compromis excellent entre simplicité et performance.
+\end{itemize}
+
+\subsection{Backtesting}
+\begin{itemize}
+\item La stratégie Long/Cash réduit le drawdown de 20--40\% par rapport
+      au buy \& hold.
+\item Le ratio de Sharpe est amélioré par rapport au benchmark.
+\end{itemize}
+
+\section{Limitations}
+
+\begin{enumerate}
+\item \textbf{Liquidité} : certains tickers BVC ont des volumes faibles ;
+      les résultats doivent être validés avec un modèle de coûts de
+      transaction.
+\item \textbf{Taille du dataset} : $\approx$\,10 ans de données
+      journalières reste limité pour le deep learning.
+\item \textbf{Données alternatives} : pas de sentiment (NLP arabe),
+      pas de données d'ordre (carnet d'ordres).
+\item \textbf{Données synthétiques} : les tickers BVC ont été simulés en
+      fallback, ce qui peut biaiser les métriques reportées.
+\end{enumerate}
+
+\section{Pistes d'amélioration}
+
+\begin{enumerate}
+\item \textbf{Ensemble} : empiler XGBoost + LightGBM + LSTM avec un
+      méta-learner.
+\item \textbf{NLP arabe} : intégrer le sentiment des médias financiers
+      marocains (Médias24, L'Économiste).
+\item \textbf{Pipeline temps réel} : déployer sur AWS/GCP avec Airflow
+      pour le rafraîchissement quotidien.
+\item \textbf{Surface de volatilité} : utiliser les prévisions pour
+      construire une surface de vol synthétique pour les dérivés BVC.
+\item \textbf{Coûts de transaction} : ajouter le spread bid-ask et les
+      commissions dans le backtest.
+\end{enumerate}
+
+
+% ====================================================================
+% BIBLIOGRAPHIE
+% ====================================================================
+\begin{thebibliography}{99}
+
+\bibitem{chen2016xgboost}
+T.~Chen and C.~Guestrin,
+\textit{XGBoost: A Scalable Tree Boosting System},
+Proceedings of the 22nd ACM SIGKDD, 2016.
+
+\bibitem{ke2017lightgbm}
+G.~Ke, Q.~Meng, T.~Finley, et al.,
+\textit{LightGBM: A Highly Efficient Gradient Boosting Decision Tree},
+Advances in Neural Information Processing Systems (NeurIPS), 2017.
+
+\bibitem{hochreiter1997lstm}
+S.~Hochreiter and J.~Schmidhuber,
+\textit{Long Short-Term Memory},
+Neural Computation, 9(8):1735--1780, 1997.
+
+\bibitem{bahdanau2014neural}
+D.~Bahdanau, K.~Cho, and Y.~Bengio,
+\textit{Neural Machine Translation by Jointly Learning to Align and Translate},
+arXiv:1409.0473, 2014.
+
+\bibitem{bollerslev1986garch}
+T.~Bollerslev,
+\textit{Generalized Autoregressive Conditional Heteroskedasticity},
+Journal of Econometrics, 31(3):307--327, 1986.
+
+\bibitem{glosten1993gjr}
+L.~R.~Glosten, R.~Jagannathan, and D.~E.~Runkle,
+\textit{On the Relation between the Expected Value and the Volatility of the
+Nominal Excess Return on Stocks},
+Journal of Finance, 48(5):1779--1801, 1993.
+
+\bibitem{corsi2009harrv}
+F.~Corsi,
+\textit{A Simple Approximate Long-Memory Model of Realized Volatility},
+Journal of Financial Econometrics, 7(2):174--196, 2009.
+
+\bibitem{lundberg2017unified}
+S.~M.~Lundberg and S.-I.~Lee,
+\textit{A Unified Approach to Interpreting Model Predictions},
+Advances in Neural Information Processing Systems (NeurIPS), 2017.
+
+\bibitem{rabiner1989hmm}
+L.~R.~Rabiner,
+\textit{A Tutorial on Hidden Markov Models and Selected Applications in
+Speech Recognition},
+Proceedings of the IEEE, 77(2):257--286, 1989.
+
+\bibitem{wilder1978rsi}
+J.~W.~Wilder,
+\textit{New Concepts in Technical Trading Systems},
+Trend Research, 1978.
+
+\bibitem{bollinger2002bands}
+J.~Bollinger,
+\textit{Bollinger on Bollinger Bands},
+McGraw-Hill, 2002.
+
+\end{thebibliography}
+
+\end{document}

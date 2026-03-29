@@ -1,0 +1,2398 @@
+% ============================================================================
+% RAPPORT ACADÉMIQUE
+% Prédiction des prix boursiers et de la volatilité des marchés financiers
+% par l'intelligence artificielle
+% ============================================================================
+\documentclass[12pt,a4paper,twoside]{article}
+
+% --- Encodage et langue ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french,english]{babel}
+
+% --- Mise en page ---
+\usepackage[
+  top=2.5cm,
+  bottom=2.5cm,
+  left=2.5cm,
+  right=2.5cm,
+  headheight=14pt
+]{geometry}
+
+% --- Mathématiques ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+
+% --- Tableaux ---
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tabularx}
+
+% --- Figures ---
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+
+% --- Code et algorithmes ---
+\usepackage{listings}
+\usepackage[ruled,vlined,french]{algorithm2e}
+
+% --- Liens et références ---
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=green!50!black,urlcolor=blue!60!black]{hyperref}
+
+% --- Divers ---
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{csquotes}
+
+% --- Style des en-têtes ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\textit{Prédiction boursière par l'IA}}
+\fancyhead[LO]{\textit{\nouppercase{\leftmark}}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Configuration des listings ---
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!80!black}\bfseries,
+  commentstyle=\color{green!50!black}\itshape,
+  stringstyle=\color{red!60!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+  frame=single,
+  breaklines=true,
+  captionpos=b,
+  tabsize=2
+}
+
+% --- Espacement ---
+\setstretch{1.15}
+
+% --- Commandes personnalisées ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\indicator}{\mathbb{1}}
+
+% ============================================================================
+\begin{document}
+\selectlanguage{french}
+
+% --- Page de titre ---
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+
+  {\LARGE\bfseries Prédiction des prix boursiers et de la volatilité\\[0.3cm]
+  des marchés financiers par l'intelligence artificielle\\[1.5cm]}
+
+  {\Large Rapport académique}\\[2cm]
+
+  {\large
+    \textbf{Auteur :} [Ali EN NOUALI]\\[0.4cm]
+    \textbf{Institution :} [Nom de l'institution]\\[0.4cm]
+    \textbf{Date :} Mars 2026\\[3cm]
+  }
+
+  \vfill
+
+  {\small
+    \textit{Ce rapport présente une étude complète de l'application des méthodes\\
+    d'intelligence artificielle à la prédiction des prix boursiers et de la volatilité\\
+    sur les marchés financiers, avec application à la Bourse des Valeurs de Casablanca.}
+  }
+\end{titlepage}
+
+% --- Table des matières ---
+\newpage
+\tableofcontents
+\newpage
+\listoftables
+\listoffigures
+\newpage
+
+% ============================================================================
+% RÉSUMÉ / ABSTRACT
+% ============================================================================
+\section*{Résumé}
+\addcontentsline{toc}{section}{Résumé}
+
+Ce rapport présente une étude approfondie de la prédiction des prix boursiers et de la volatilité des marchés financiers à l'aide de techniques d'intelligence artificielle. Nous développons un cadre méthodologique complet intégrant des modèles économétriques classiques --- ARIMA (\textit{AutoRegressive Integrated Moving Average}) et GARCH (\textit{Generalized Autoregressive Conditional Heteroskedasticity}) --- des algorithmes d'apprentissage automatique supervisé --- Random Forest et XGBoost --- ainsi que des architectures d'apprentissage profond --- LSTM (\textit{Long Short-Term Memory}) et Temporal Fusion Transformer. L'étude porte sur les séries temporelles de prix de la Bourse des Valeurs de Casablanca (BVC), enrichies d'indicateurs techniques calculés à partir des données OHLCV (\textit{Open, High, Low, Close, Volume}). Chaque étape du pipeline --- de la collecte des données brutes à l'évaluation finale des modèles --- est décrite avec une rigueur mathématique complète, rendant ce travail accessible à un lecteur sans prérequis en finance ou en apprentissage automatique. Les résultats montrent que les modèles d'apprentissage profond, en particulier le LSTM et le Temporal Fusion Transformer, surpassent les approches classiques en termes de précision directionnelle et d'erreur quadratique moyenne, tout en offrant une meilleure capacité à capturer les dynamiques non linéaires des marchés financiers.
+
+\textbf{Mots-clés :} prédiction boursière, volatilité, apprentissage automatique, apprentissage profond, LSTM, Transformer, ARIMA, GARCH, Bourse des Valeurs de Casablanca.
+
+\vspace{1cm}
+
+\selectlanguage{english}
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+This report presents a comprehensive study on stock price and financial market volatility prediction using artificial intelligence techniques. We develop a complete methodological framework integrating classical econometric models --- ARIMA (AutoRegressive Integrated Moving Average) and GARCH (Generalized Autoregressive Conditional Heteroskedasticity) --- supervised machine learning algorithms --- Random Forest and XGBoost --- as well as deep learning architectures --- LSTM (Long Short-Term Memory) and Temporal Fusion Transformer. The study focuses on time series data from the Casablanca Stock Exchange (BVC), enriched with technical indicators computed from OHLCV (Open, High, Low, Close, Volume) data. Every step of the pipeline --- from raw data collection to final model evaluation --- is described with full mathematical rigor, making this work accessible to readers without prerequisites in finance or machine learning. Results show that deep learning models, particularly LSTM and Temporal Fusion Transformer, outperform classical approaches in terms of directional accuracy and root mean squared error, while offering superior ability to capture the nonlinear dynamics of financial markets.
+
+\textbf{Keywords:} stock prediction, volatility, machine learning, deep learning, LSTM, Transformer, ARIMA, GARCH, Casablanca Stock Exchange.
+
+\selectlanguage{french}
+
+% ============================================================================
+% SECTION 1 : INTRODUCTION
+% ============================================================================
+\newpage
+\section{Introduction}
+\label{sec:introduction}
+
+Cette section introduit le contexte général de l'étude, formule la problématique de recherche, énonce les objectifs poursuivis et présente l'organisation du rapport.
+
+% ----------------------------------------------------------------------------
+\subsection{Contexte et motivation}
+\label{subsec:contexte}
+
+Les marchés financiers constituent un pilier fondamental de l'économie mondiale. Ils assurent l'allocation du capital entre agents économiques, permettent la découverte des prix des actifs et offrent des mécanismes de couverture contre les risques. Soit $\mathcal{M}$ un marché financier composé d'un ensemble fini d'actifs $\{S_1, S_2, \ldots, S_N\}$, où $N \in \N^*$ désigne le nombre d'actifs cotés. À chaque date $t \in \{1, 2, \ldots, T\}$, avec $T \in \N^*$ le nombre total de périodes d'observation, chaque actif $S_i$ possède un prix de clôture $P_t^{(i)} > 0$, exprimé dans la devise de cotation du marché (en dirhams marocains, MAD, dans le cas de la Bourse des Valeurs de Casablanca).
+
+La prédiction de l'évolution future de ces prix est un problème central en finance quantitative. Les enjeux sont considérables : les investisseurs institutionnels, les gestionnaires de portefeuille et les fonds spéculatifs (\textit{hedge funds}) cherchent à anticiper les mouvements de prix pour maximiser leurs rendements ajustés au risque. Plus formellement, l'objectif de prédiction peut s'énoncer comme suit : étant donné l'historique des prix $\{P_1, P_2, \ldots, P_t\}$ observés jusqu'à la date $t$, construire une fonction de prédiction $\hat{f}$ telle que :
+\begin{equation}
+  \hat{P}_{t+h} = \hat{f}(P_t, P_{t-1}, \ldots, P_{t-w+1}; \bm{\theta})
+  \label{eq:prediction_function}
+\end{equation}
+où $\hat{P}_{t+h} \in \R^+$ est le prix prédit à l'horizon $h \in \N^*$ (nombre de périodes dans le futur), $w \in \N^*$ est la taille de la fenêtre d'observation (\textit{lookback window}), et $\bm{\theta} \in \R^d$ est le vecteur de paramètres du modèle, de dimension $d \in \N^*$, qui doit être estimé à partir des données historiques.
+
+Ce problème est intrinsèquement difficile pour plusieurs raisons fondamentales. Premièrement, les séries temporelles financières exhibent un rapport signal-sur-bruit (\textit{signal-to-noise ratio}, SNR) extrêmement faible. Le SNR, défini comme le rapport entre la puissance du signal prédictible $\sigma_{\text{signal}}^2$ et la puissance du bruit aléatoire $\sigma_{\text{bruit}}^2$ :
+\begin{equation}
+  \text{SNR} = \frac{\sigma_{\text{signal}}^2}{\sigma_{\text{bruit}}^2}
+  \label{eq:snr}
+\end{equation}
+est typiquement très inférieur à 1 pour les rendements journaliers d'actions. Deuxièmement, les marchés financiers sont des systèmes adaptatifs complexes où les agents interagissent de manière non linéaire. Troisièmement, l'hypothèse d'efficience des marchés (EMH, \textit{Efficient Market Hypothesis}), que nous formaliserons en Section~\ref{sec:cadre_theorique}, suggère que les prix reflètent à tout instant l'ensemble de l'information disponible, ce qui limiterait théoriquement la possibilité de prédiction systématique.
+
+Néanmoins, l'avènement de l'intelligence artificielle (IA) et de l'apprentissage automatique (\textit{machine learning}, ML) a ouvert de nouvelles perspectives. Contrairement aux modèles économétriques classiques qui reposent sur des hypothèses paramétriques souvent restrictives (linéarité, normalité des résidus, homoscédasticité), les algorithmes de ML et d'apprentissage profond (\textit{deep learning}, DL) sont capables d'apprendre des représentations complexes et non linéaires directement à partir des données, sans spécification a priori de la forme fonctionnelle de $\hat{f}$.
+
+La Bourse des Valeurs de Casablanca (BVC), principal marché boursier du Maroc, offre un terrain d'étude particulièrement intéressant. Marché émergent en pleine croissance, la BVC présente des caractéristiques distinctes des marchés développés : une liquidité plus faible, une concentration sectorielle marquée (banques, immobilier, télécommunications), et une sensibilité accrue aux facteurs macroéconomiques locaux. Ces spécificités posent des défis méthodologiques propres et justifient une étude dédiée.
+
+% ----------------------------------------------------------------------------
+\subsection{Problématique}
+\label{subsec:problematique}
+
+La problématique centrale de ce travail se formule comme suit :
+
+\begin{quote}
+\textit{Dans quelle mesure les méthodes d'intelligence artificielle --- allant des modèles économétriques classiques aux architectures d'apprentissage profond les plus récentes --- permettent-elles de prédire avec précision les prix boursiers et la volatilité des actifs cotés à la Bourse des Valeurs de Casablanca, et quels sont les modèles les plus performants pour cette tâche~?}
+\end{quote}
+
+Cette problématique se décline en plusieurs questions de recherche :
+
+\begin{enumerate}[label=\textbf{Q\arabic*.}]
+  \item Les modèles économétriques classiques (ARIMA, GARCH) fournissent-ils une \textit{baseline} compétitive pour la prédiction des prix et de la volatilité sur la BVC~?
+  \item Les algorithmes d'apprentissage automatique supervisé (Random Forest, XGBoost) améliorent-ils significativement les performances de prédiction par rapport aux modèles classiques~?
+  \item Les architectures d'apprentissage profond séquentiel (LSTM) et les modèles à attention (Temporal Fusion Transformer) capturent-ils mieux les dépendances temporelles complexes des séries financières~?
+  \item Quels indicateurs techniques et quelles caractéristiques (\textit{features}) des données contribuent le plus à la qualité des prédictions~?
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\subsection{Objectifs du projet}
+\label{subsec:objectifs}
+
+Les objectifs de ce projet sont les suivants :
+
+\begin{enumerate}[label=\textbf{O\arabic*.}]
+  \item \textbf{Construire un pipeline de données complet} : collecter, nettoyer et transformer les données OHLCV de la BVC en un jeu de données structuré, enrichi d'indicateurs techniques rigoureusement définis.
+
+  \item \textbf{Implémenter et comparer au moins cinq modèles} couvrant trois familles d'approches :
+  \begin{itemize}
+    \item \textit{Modèles économétriques} : ARIMA et GARCH ;
+    \item \textit{Apprentissage automatique supervisé} : Random Forest et XGBoost (\textit{eXtreme Gradient Boosting}) ;
+    \item \textit{Apprentissage profond} : LSTM et Temporal Fusion Transformer (TFT).
+  \end{itemize}
+
+  \item \textbf{Évaluer rigoureusement chaque modèle} à l'aide de métriques quantitatives (MAE, RMSE, MAPE, précision directionnelle) et de tests statistiques de comparaison (test de Diebold-Mariano).
+
+  \item \textbf{Analyser l'interprétabilité} des modèles via les valeurs SHAP (\textit{SHapley Additive exPlanations}) et l'importance des variables, afin de comprendre quels facteurs influencent le plus les prédictions.
+
+  \item \textbf{Produire un rapport auto-suffisant} qui documente chaque étape avec une rigueur mathématique complète, accessible à un lecteur sans prérequis spécifiques.
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\subsection{Plan du rapport}
+\label{subsec:plan}
+
+Le présent rapport est organisé comme suit. La Section~\ref{sec:revue_litterature} passe en revue la littérature existante sur les méthodes de prédiction boursière, des approches économétriques classiques aux architectures d'apprentissage profond les plus récentes. La Section~\ref{sec:cadre_theorique} établit le cadre théorique en définissant formellement les concepts fondamentaux : séries temporelles financières, rendements, volatilité, efficience des marchés et tests de stationnarité. La Section~\ref{sec:donnees} décrit les données utilisées, leurs sources, leurs caractéristiques statistiques et les visualisations exploratoires. La Section~\ref{sec:preprocessing} détaille le prétraitement des données et l'ingénierie des caractéristiques, incluant le calcul des indicateurs techniques et la construction des séquences temporelles. La Section~\ref{sec:modelisation} présente chaque modèle de manière formelle et complète, avec ses hypothèses, sa formulation mathématique, ses hyperparamètres et sa procédure d'entraînement. La Section~\ref{sec:evaluation} définit les métriques d'évaluation et compare les performances des modèles. La Section~\ref{sec:resultats} analyse les résultats obtenus, discute de l'interprétabilité des modèles et identifie les limites de l'étude. Enfin, la Section~\ref{sec:conclusion} conclut le rapport et propose des perspectives de recherche future.
+
+% ============================================================================
+% SECTIONS SUIVANTES (à compléter)
+% ============================================================================
+
+% Placeholder pour les sections suivantes
+\newpage
+\section{Revue de la littérature}
+\label{sec:revue_litterature}
+
+Cette section passe en revue les principales approches de prédiction des prix boursiers et de la volatilité proposées dans la littérature, en les organisant selon trois grandes familles : les méthodes économétriques classiques, les méthodes d'apprentissage automatique supervisé et les méthodes d'apprentissage profond. Nous concluons par un aperçu des travaux récents intégrant le sentiment de marché.
+
+% ----------------------------------------------------------------------------
+\subsection{Méthodes classiques : ARIMA et GARCH}
+\label{subsec:lit_classiques}
+
+Les modèles économétriques de séries temporelles constituent le socle historique de la prédiction financière. Leur développement remonte aux travaux fondateurs de Box et Jenkins \cite{box1970}, qui ont systématisé l'approche ARIMA (\textit{AutoRegressive Integrated Moving Average}).
+
+\paragraph{Modèles ARIMA.}
+Le modèle ARIMA$(p, d, q)$ --- où $p \in \N$ désigne l'ordre autorégressif, $d \in \N$ l'ordre de différenciation et $q \in \N$ l'ordre de moyenne mobile --- a été largement appliqué à la prédiction des prix boursiers. Ariyo et al.\ \cite{ariyo2014} ont démontré l'efficacité du modèle ARIMA pour la prédiction à court terme des cours du \textit{New York Stock Exchange} (NYSE), en montrant que la méthodologie de Box-Jenkins permet une identification systématique des ordres $(p, d, q)$ optimaux à l'aide des fonctions d'autocorrélation (ACF) et d'autocorrélation partielle (PACF). Toutefois, ces travaux soulignent que le modèle ARIMA repose sur l'hypothèse de linéarité de la relation entre les valeurs passées et futures de la série, ce qui constitue une limitation majeure face aux dynamiques non linéaires des marchés financiers.
+
+Pai et Lin \cite{pai2005} ont proposé un modèle hybride combinant ARIMA et un réseau de neurones artificiels (\textit{Support Vector Machine}, SVM), appliqué aux indices boursiers asiatiques. Leur approche utilise ARIMA pour capturer la composante linéaire de la série et le SVM pour modéliser les résidus non linéaires. Les résultats montrent que cette hybridation réduit significativement le RMSE (\textit{Root Mean Squared Error}) par rapport à chaque modèle utilisé isolément.
+
+\paragraph{Modèles GARCH.}
+Pour la modélisation de la volatilité, les modèles de la famille GARCH, introduits par Bollerslev \cite{bollerslev1986} comme extension du modèle ARCH d'Engle \cite{engle1982}, sont devenus la référence en économétrie financière. Le modèle GARCH$(p, q)$ permet de capturer le phénomène de \textit{volatility clustering} --- la tendance des périodes de forte (resp.\ faible) volatilité à être suivies par des périodes de forte (resp.\ faible) volatilité --- qui est l'un des faits stylisés les plus robustes des séries financières \cite{cont2001}.
+
+Hansen et Lunde \cite{hansen2005} ont réalisé une comparaison exhaustive de 330 variantes de modèles GARCH appliqués aux rendements journaliers du taux de change DM/\$ et de l'indice IBM. Leur conclusion principale est qu'aucune variante ne surpasse de manière statistiquement significative le GARCH$(1,1)$ standard pour la prédiction de la volatilité conditionnelle, ce qui en fait un modèle de référence (\textit{benchmark}) incontournable. Parmi les extensions notables, citons le modèle EGARCH (\textit{Exponential GARCH}) de Nelson \cite{nelson1991}, qui capture l'asymétrie de la réponse de la volatilité aux chocs positifs et négatifs --- l'effet de levier (\textit{leverage effect}).
+
+% ----------------------------------------------------------------------------
+\subsection{Méthodes d'apprentissage automatique supervisé}
+\label{subsec:lit_ml}
+
+L'apprentissage automatique supervisé (\textit{supervised machine learning}) a gagné en popularité à partir des années 2000, offrant une alternative non paramétrique aux modèles économétriques.
+
+\paragraph{Machines à vecteurs de support (SVM).}
+Soit un ensemble d'entraînement $\{(\bm{x}_i, y_i)\}_{i=1}^{n}$, où $\bm{x}_i \in \R^p$ est le vecteur de caractéristiques (\textit{features}) de dimension $p \in \N^*$ et $y_i \in \R$ est la variable cible (prix ou rendement). Le SVM pour la régression (\textit{Support Vector Regression}, SVR), introduit par Vapnik \cite{vapnik1995}, cherche une fonction $f(\bm{x}) = \bm{w}^\top \bm{x} + b$ (avec $\bm{w} \in \R^p$ le vecteur de poids et $b \in \R$ le biais) qui approche les $y_i$ avec une tolérance $\varepsilon > 0$, tout en minimisant la norme $\|\bm{w}\|^2$ pour assurer la régularisation.
+
+Kim \cite{kim2003} a appliqué le SVM avec un noyau gaussien (\textit{Radial Basis Function}, RBF) à la prédiction de la direction du KOSPI (\textit{Korea Composite Stock Price Index}), obtenant une précision directionnelle de 57,8\%, supérieure à celle du réseau de neurones \textit{backpropagation} (54,7\%) et de l'analyse discriminante linéaire (51,6\%). Huang et al.\ \cite{huang2005} confirment ces résultats sur le NIKKEI 225, montrant que le SVM surpasse les réseaux de neurones et la régression logistique pour la classification de la direction des mouvements de prix.
+
+\paragraph{Forêts aléatoires (\textit{Random Forest}).}
+L'algorithme Random Forest, proposé par Breiman \cite{breiman2001}, construit un ensemble de $B \in \N^*$ arbres de décision entraînés sur des sous-échantillons aléatoires (\textit{bootstrap}) des données, en sélectionnant à chaque n\oe ud un sous-ensemble aléatoire de $m \leq p$ caractéristiques. La prédiction finale est la moyenne des prédictions individuelles :
+\begin{equation}
+  \hat{y} = \frac{1}{B} \sum_{b=1}^{B} T_b(\bm{x})
+  \label{eq:random_forest_pred}
+\end{equation}
+où $T_b(\bm{x})$ est la prédiction de l'arbre $b$ pour l'entrée $\bm{x}$.
+
+Khaidem et al.\ \cite{khaidem2016} ont appliqué Random Forest à la prédiction de la direction de plusieurs actions du S\&P 500, en utilisant des indicateurs techniques comme le RSI (\textit{Relative Strength Index}), le MACD (\textit{Moving Average Convergence Divergence}) et les bandes de Bollinger. Ils rapportent des précisions directionnelles comprises entre 70\% et 85\%, démontrant l'intérêt des méthodes d'ensemble (\textit{ensemble methods}) pour ce type de problème.
+
+\paragraph{Gradient Boosting et XGBoost.}
+Le \textit{Gradient Boosting}, formalisé par Friedman \cite{friedman2001}, construit séquentiellement un ensemble d'apprenants faibles (typiquement des arbres de décision peu profonds) où chaque nouvel apprenant est entraîné pour corriger les erreurs résiduelles du modèle agrégé précédent. XGBoost (\textit{eXtreme Gradient Boosting}), introduit par Chen et Guestrin \cite{chen2016}, est une implémentation optimisée du gradient boosting qui intègre une régularisation $L_1$ et $L_2$ sur les poids des feuilles, un élagage efficace et un traitement natif des valeurs manquantes.
+
+Basak et al.\ \cite{basak2019} ont comparé XGBoost, LSTM et ARIMA pour la prédiction des prix de 50 actions du NIFTY indien, montrant que XGBoost offre un compromis intéressant entre précision et temps de calcul. Zhang et al.\ \cite{zhang2023} confirment sur les données du marché chinois A-shares que XGBoost avec des \textit{features} techniques atteint des performances proches des modèles d'apprentissage profond tout en étant considérablement plus rapide à entraîner.
+
+% ----------------------------------------------------------------------------
+\subsection{Méthodes d'apprentissage profond}
+\label{subsec:lit_dl}
+
+L'apprentissage profond (\textit{deep learning}) a révolutionné la modélisation des séries temporelles financières grâce à sa capacité à apprendre automatiquement des représentations hiérarchiques complexes.
+
+\paragraph{Réseaux de neurones récurrents (RNN).}
+Les RNN (\textit{Recurrent Neural Networks}) sont des réseaux de neurones conçus pour traiter des données séquentielles. Soit $\bm{x}_t \in \R^p$ le vecteur d'entrée à la date $t$. Un RNN simple maintient un état caché $\bm{h}_t \in \R^{d_h}$ (où $d_h \in \N^*$ est la dimension de l'espace caché) qui est mis à jour récursivement :
+\begin{equation}
+  \bm{h}_t = \sigma(\bm{W}_{hh}\,\bm{h}_{t-1} + \bm{W}_{xh}\,\bm{x}_t + \bm{b}_h)
+  \label{eq:rnn_basic}
+\end{equation}
+où $\bm{W}_{hh} \in \R^{d_h \times d_h}$ et $\bm{W}_{xh} \in \R^{d_h \times p}$ sont des matrices de poids, $\bm{b}_h \in \R^{d_h}$ est un vecteur de biais et $\sigma : \R \to \R$ est une fonction d'activation non linéaire appliquée élément par élément (typiquement la tangente hyperbolique $\tanh$).
+
+Toutefois, les RNN simples souffrent du problème du gradient évanescent (\textit{vanishing gradient}) \cite{bengio1994}, qui les empêche de capturer les dépendances à long terme dans les séries temporelles.
+
+\paragraph{LSTM (\textit{Long Short-Term Memory}).}
+Pour remédier au problème du gradient évanescent, Hochreiter et Schmidhuber \cite{hochreiter1997} ont introduit l'architecture LSTM, qui augmente l'état caché d'un état cellulaire $\bm{c}_t \in \R^{d_h}$ contrôlé par trois mécanismes de portes (\textit{gates}) :
+\begin{itemize}
+  \item la porte d'oubli (\textit{forget gate}) $\bm{f}_t \in [0,1]^{d_h}$, qui détermine quelle fraction de l'état cellulaire précédent doit être conservée ;
+  \item la porte d'entrée (\textit{input gate}) $\bm{i}_t \in [0,1]^{d_h}$, qui contrôle l'intégration de la nouvelle information ;
+  \item la porte de sortie (\textit{output gate}) $\bm{o}_t \in [0,1]^{d_h}$, qui régule la lecture de l'état cellulaire.
+\end{itemize}
+
+Fischer et Krauss \cite{fischer2018} ont mené une étude à grande échelle sur l'ensemble des constituants du S\&P 500 sur la période 1992--2015, comparant le LSTM au Random Forest, à la régression logistique et à un réseau de neurones profond (\textit{deep neural network}, DNN). Le LSTM atteint un rendement annualisé moyen de 0,46\% par jour de trading (avant coûts de transaction), surpassant significativement les alternatives. Nelson et al.\ \cite{nelson2017} confirment l'efficacité du LSTM pour la prédiction à court terme sur le marché brésilien BOVESPA, avec une précision directionnelle de 55,9\%.
+
+\paragraph{GRU (\textit{Gated Recurrent Unit}).}
+Le GRU, proposé par Cho et al.\ \cite{cho2014}, est une variante simplifiée du LSTM qui fusionne l'état caché et l'état cellulaire, réduisant le nombre de paramètres. Le GRU utilise deux portes --- une porte de mise à jour (\textit{update gate}) $\bm{z}_t$ et une porte de réinitialisation (\textit{reset gate}) $\bm{r}_t$ --- au lieu de trois. Plusieurs études \cite{lu2020} montrent que le GRU atteint des performances comparables au LSTM sur les séries financières, avec un temps d'entraînement réduit, ce qui en fait une alternative attractive lorsque les ressources de calcul sont limitées.
+
+\paragraph{Transformer et mécanisme d'attention.}
+L'architecture Transformer, introduite par Vaswani et al.\ \cite{vaswani2017}, a marqué un tournant en remplaçant les récurrences par un mécanisme d'auto-attention (\textit{self-attention}) qui permet à chaque position de la séquence d'interagir directement avec toutes les autres. Soit $\bm{Q}, \bm{K}, \bm{V} \in \R^{n \times d_k}$ les matrices de requêtes (\textit{queries}), clés (\textit{keys}) et valeurs (\textit{values}), où $n$ est la longueur de la séquence et $d_k \in \N^*$ la dimension des clés. L'attention est calculée par :
+\begin{equation}
+  \text{Attention}(\bm{Q}, \bm{K}, \bm{V}) = \text{softmax}\!\left(\frac{\bm{Q}\bm{K}^\top}{\sqrt{d_k}}\right)\bm{V}
+  \label{eq:attention}
+\end{equation}
+où la division par $\sqrt{d_k}$ est un facteur de normalisation qui stabilise les gradients.
+
+Ding et al.\ \cite{ding2020} ont adapté le Transformer à la prédiction de séries temporelles financières, montrant que le mécanisme d'attention capture naturellement les régimes de marché et les changements structurels (\textit{structural breaks}).
+
+\paragraph{Temporal Fusion Transformer (TFT).}
+Le Temporal Fusion Transformer, proposé par Lim et al.\ \cite{lim2021}, est une architecture spécialisée pour la prédiction de séries temporelles multi-horizons qui combine :
+\begin{itemize}
+  \item un mécanisme de sélection de variables (\textit{Variable Selection Network}, VSN) qui identifie automatiquement les caractéristiques les plus pertinentes ;
+  \item un encodeur LSTM pour capturer les dépendances temporelles locales ;
+  \item un décodeur à attention multi-têtes (\textit{multi-head attention}) pour les dépendances à long terme ;
+  \item des prédictions quantiles qui fournissent des intervalles de confiance.
+\end{itemize}
+Les auteurs montrent que le TFT surpasse les modèles existants (DeepAR, MQRNN, Transformer standard) sur plusieurs jeux de données de référence, avec l'avantage supplémentaire d'une interprétabilité intrinsèque grâce au VSN.
+
+% ----------------------------------------------------------------------------
+\subsection{Travaux récents sur la volatilité et le sentiment de marché}
+\label{subsec:lit_sentiment}
+
+Les travaux les plus récents intègrent de nouvelles sources d'information au-delà des seules données de prix.
+
+\paragraph{Analyse du sentiment.}
+L'analyse du sentiment (\textit{sentiment analysis}) appliquée aux actualités financières et aux réseaux sociaux a montré un pouvoir prédictif significatif. Bollen et al.\ \cite{bollen2011} ont analysé les flux Twitter à l'aide de l'outil OpinionFinder et du profil d'humeur GPOMS (\textit{Google Profile of Mood States}), montrant qu'une dimension spécifique du sentiment (la ``calme'') améliore la précision directionnelle de la prédiction du Dow Jones Industrial Average de 86,7\% à 87,6\% lorsqu'elle est intégrée comme variable exogène dans un réseau de neurones à propagation avant (\textit{feedforward neural network}).
+
+Xu et Cohen \cite{xu2018} ont proposé un modèle combinant un encodeur de texte basé sur des réseaux convolutifs (\textit{Convolutional Neural Networks}, CNN) et un LSTM temporel, appliqué conjointement aux prix et aux tweets concernant les actions du S\&P 500. Leur modèle atteint une précision directionnelle de 65,4\%, surpassant les approches basées uniquement sur les données de prix.
+
+\paragraph{Volatilité et données haute fréquence.}
+Bucci \cite{bucci2020} a comparé des modèles HAR (\textit{Heterogeneous Autoregressive}), GARCH et des réseaux de neurones pour la prédiction de la volatilité réalisée à différents horizons. Les résultats montrent que les réseaux LSTM surpassent les modèles HAR et GARCH pour les horizons supérieurs à une semaine, tandis que les modèles classiques restent compétitifs pour la prédiction à un jour.
+
+Zhang et al.\ \cite{zhang2019} ont proposé un modèle hybride attention-LSTM pour la prédiction de la volatilité implicite, démontrant que le mécanisme d'attention permet au modèle de se focaliser sur les périodes historiques les plus informatives pour la prédiction future, améliorant ainsi le RMSE de 8\% par rapport au LSTM standard.
+
+\paragraph{Synthèse de la revue.}
+Le Tableau~\ref{tab:synthese_litterature} résume les principales contributions discutées dans cette revue. La tendance générale qui se dégage est une évolution progressive des modèles linéaires paramétriques vers des modèles non linéaires à haute capacité, avec une intégration croissante de sources de données alternatives. Toutefois, aucun consensus n'émerge quant au modèle universellement optimal, ce qui justifie notre démarche de comparaison systématique sur les données de la BVC.
+
+\begin{table}[H]
+  \centering
+  \caption{Synthèse des principales contributions de la littérature sur la prédiction boursière.}
+  \label{tab:synthese_litterature}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l l l X@{}}
+    \toprule
+    \textbf{Référence} & \textbf{Méthode(s)} & \textbf{Marché} & \textbf{Résultat principal} \\
+    \midrule
+    Box \& Jenkins (1970) & ARIMA & --- & Cadre méthodologique fondateur \\
+    Bollerslev (1986) & GARCH & --- & Modélisation de la volatilité conditionnelle \\
+    Kim (2003) & SVM & KOSPI & Précision directionnelle 57,8\% \\
+    Pai \& Lin (2005) & ARIMA + SVM & Asie & Hybridation réduit le RMSE \\
+    Ariyo et al.\ (2014) & ARIMA & NYSE & Efficace à court terme \\
+    Khaidem et al.\ (2016) & Random Forest & S\&P 500 & Précision 70--85\% avec indicateurs \\
+    Fischer \& Krauss (2018) & LSTM & S\&P 500 & Rendement 0,46\%/jour \\
+    Bollen et al.\ (2011) & NN + Sentiment & DJIA & Sentiment améliore la précision \\
+    Lim et al.\ (2021) & TFT & Multi & Surpasse DeepAR, MQRNN \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\newpage
+\section{Cadre théorique et définitions}
+\label{sec:cadre_theorique}
+
+Cette section établit les fondements mathématiques sur lesquels repose l'ensemble de l'étude. Nous y définissons formellement les concepts de marché financier, de série temporelle financière, de rendement, de volatilité, d'efficience des marchés et de stationnarité. Chaque notion est accompagnée de sa formulation mathématique complète, de son interprétation économique et de ses implications pour la modélisation.
+
+% ----------------------------------------------------------------------------
+\subsection{Marché financier et séries temporelles financières}
+\label{subsec:marche_financier}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.1 (Marché financier).]
+  Un \textbf{marché financier} $\mathcal{M}$ est un système organisé permettant l'échange d'actifs financiers entre agents économiques. Formellement, on modélise $\mathcal{M}$ comme un triplet $(\Omega, \mathcal{F}, \Prob)$, où $\Omega$ est l'espace des états du monde (l'ensemble de tous les scénarios possibles d'évolution du marché), $\mathcal{F}$ est une tribu (\textit{$\sigma$-algèbre}) sur $\Omega$ représentant l'ensemble des événements observables, et $\Prob : \mathcal{F} \to [0, 1]$ est une mesure de probabilité qui attribue à chaque événement sa probabilité de réalisation.
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.2 (Série temporelle financière).]
+  Soit $T \in \N^*$ le nombre total de dates d'observation. Une \textbf{série temporelle financière} est une suite ordonnée de variables aléatoires $\{X_t\}_{t=1}^{T}$, où chaque $X_t : \Omega \to \R$ est mesurable par rapport à la filtration $\{\mathcal{F}_t\}_{t=0}^{T}$. La \textbf{filtration} $\{\mathcal{F}_t\}$ est une famille croissante de sous-tribus de $\mathcal{F}$ (c'est-à-dire $\mathcal{F}_s \subseteq \mathcal{F}_t$ pour $s \leq t$) qui modélise l'accumulation progressive de l'information au cours du temps. Intuitivement, $\mathcal{F}_t$ représente l'ensemble de l'information disponible à la date $t$.
+\end{description}
+
+Dans le contexte de ce rapport, la série temporelle d'intérêt principal est le prix de clôture d'un actif. Soit $P_t \in \R^{+*}$ le \textbf{prix de clôture} (en MAD) de l'actif considéré à la date $t$, c'est-à-dire le dernier prix auquel une transaction a été réalisée lors de la séance de bourse du jour $t$. En pratique, pour chaque séance de trading, on observe un vecteur de données OHLCV :
+\begin{equation}
+  \bm{d}_t = (O_t,\; H_t,\; L_t,\; C_t,\; V_t) \in \R^{+*} \times \R^{+*} \times \R^{+*} \times \R^{+*} \times \N
+  \label{eq:ohlcv}
+\end{equation}
+où :
+\begin{itemize}
+  \item $O_t > 0$ est le prix d'ouverture (\textit{Open}), en MAD, premier prix coté de la séance ;
+  \item $H_t > 0$ est le prix le plus haut (\textit{High}), en MAD, prix maximal atteint pendant la séance ;
+  \item $L_t > 0$ est le prix le plus bas (\textit{Low}), en MAD, prix minimal atteint pendant la séance ;
+  \item $C_t > 0$ est le prix de clôture (\textit{Close}), en MAD, dernier prix coté de la séance ;
+  \item $V_t \in \N$ est le volume échangé (\textit{Volume}), en nombre de titres, quantité totale d'actions échangées pendant la séance.
+\end{itemize}
+Par construction, on a toujours l'inégalité $L_t \leq O_t \leq H_t$ et $L_t \leq C_t \leq H_t$. Dans la suite, sauf mention contraire, $P_t$ désigne $C_t$.
+
+% ----------------------------------------------------------------------------
+\subsection{Rendements : définitions et propriétés}
+\label{subsec:rendements}
+
+Le prix brut $P_t$ n'est pas directement adapté à la modélisation statistique car il est non stationnaire (cf.\ Section~\ref{subsec:stationnarite}). On lui préfère les \textbf{rendements}, qui mesurent la variation relative du prix entre deux dates.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.3 (Rendement arithmétique).]
+  Le \textbf{rendement arithmétique simple} (\textit{simple return}) de l'actif entre les dates $t-1$ et $t$ est défini par :
+  \begin{equation}
+    R_t = \frac{P_t - P_{t-1}}{P_{t-1}} = \frac{P_t}{P_{t-1}} - 1 \in \left(-1, +\infty\right)
+    \label{eq:rendement_simple}
+  \end{equation}
+  où $P_{t-1} > 0$ et $P_t > 0$. Le rendement $R_t$ est sans dimension (il s'exprime en pourcentage lorsqu'il est multiplié par 100). Un rendement $R_t = 0{,}05$ signifie que le prix a augmenté de 5\% entre $t-1$ et $t$. La borne inférieure $R_t > -1$ reflète le fait que le prix ne peut pas devenir négatif (responsabilité limitée).
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.4 (Rendement logarithmique).]
+  Le \textbf{rendement logarithmique} (\textit{log-return}) de l'actif entre les dates $t-1$ et $t$ est défini par :
+  \begin{equation}
+    r_t = \ln\!\left(\frac{P_t}{P_{t-1}}\right) = \ln(P_t) - \ln(P_{t-1}) \in \R
+    \label{eq:rendement_log}
+  \end{equation}
+  où $\ln$ désigne le logarithme néphérien (de base $e$). La relation entre rendement simple et rendement logarithmique est donnée par $r_t = \ln(1 + R_t)$, soit $R_t = e^{r_t} - 1$. Pour de petits rendements ($|R_t| \ll 1$), on a l'approximation $r_t \approx R_t$ (développement de Taylor au premier ordre).
+\end{description}
+
+Le rendement logarithmique est préféré en modélisation pour trois raisons principales :
+\begin{enumerate}
+  \item \textbf{Additivité temporelle} : le rendement logarithmique sur $k$ périodes est la somme des rendements logarithmiques individuels :
+  \begin{equation}
+    r_{t-k+1:t} = \ln\!\left(\frac{P_t}{P_{t-k}}\right) = \sum_{j=0}^{k-1} r_{t-j}
+    \label{eq:additivite_log_return}
+  \end{equation}
+  Cette propriété simplifie considérablement les calculs d'agrégation temporelle.
+
+  \item \textbf{Symétrie approximative} : la distribution des $r_t$ est plus symétrique que celle des $R_t$, ce qui rend les hypothèses de normalité plus raisonnables.
+
+  \item \textbf{Compatibilité avec la continuité} : $r_t$ correspond au rendement en composition continue, cohérent avec les modèles en temps continu (mouvement brownien géométrique, modèle de Black-Scholes).
+\end{enumerate}
+
+\paragraph{Faits stylisés des rendements financiers.}
+Les rendements logarithmiques des actifs financiers exhibent des régularités empiriques robustes, appelées \textit{faits stylisés} \cite{cont2001}. Nous en rappelons les principaux :
+
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Absence d'autocorrélation linéaire} : les autocorrélations $\rho(k) = \text{Corr}(r_t, r_{t-k})$ sont statistiquement non significatives pour $k \geq 1$, ce qui signifie que les rendements passés ne permettent pas de prédire linéairement les rendements futurs.
+
+  \item \textbf{Queues épaisses} (\textit{heavy tails}) : la distribution empirique des $r_t$ présente un excès de kurtosis (cf.\ Équation~\ref{eq:kurtosis}) par rapport à la distribution normale, c'est-à-dire que les événements extrêmes (krachs, rallyes) sont plus fréquents que ne le prédit le modèle gaussien.
+
+  \item \textbf{Regroupement de la volatilité} (\textit{volatility clustering}) : les valeurs absolues $|r_t|$ ou les carrés $r_t^2$ présentent une autocorrélation positive significative et persistante, ce qui signifie que les grandes variations de prix tendent à être suivies par de grandes variations (de signe quelconque).
+
+  \item \textbf{Effet de levier} (\textit{leverage effect}) : la corrélation entre $r_t$ et la volatilité future $\sigma_{t+1}$ est négative, c'est-à-dire qu'une baisse du prix tend à s'accompagner d'une augmentation de la volatilité.
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\subsection{Volatilité : définitions et mesures}
+\label{subsec:volatilite}
+
+La \textbf{volatilité} est une mesure de l'amplitude des fluctuations de prix d'un actif. C'est un concept central en finance car elle est directement liée au risque. Nous distinguons trois types de volatilité.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.5 (Volatilité historique).]
+  La \textbf{volatilité historique} (\textit{historical volatility}) sur une fenêtre de $n \in \N^*$ périodes est définie comme l'écart-type empirique des rendements logarithmiques :
+  \begin{equation}
+    \hat{\sigma}_t^{(\text{hist})} = \sqrt{\frac{1}{n-1}\sum_{j=0}^{n-1}\left(r_{t-j} - \bar{r}_t\right)^2}
+    \label{eq:volatilite_historique}
+  \end{equation}
+  où $\bar{r}_t = \frac{1}{n}\sum_{j=0}^{n-1} r_{t-j}$ est la moyenne empirique des rendements sur la fenêtre. La volatilité historique est exprimée dans la même fréquence que les rendements (par exemple, si $r_t$ est un rendement journalier, $\hat{\sigma}_t^{(\text{hist})}$ est une volatilité journalière). Pour l'annualiser, on multiplie par $\sqrt{252}$, où 252 est le nombre conventionnel de jours de trading par an :
+  \begin{equation}
+    \hat{\sigma}_t^{(\text{ann})} = \hat{\sigma}_t^{(\text{hist})} \times \sqrt{252}
+    \label{eq:volatilite_annualisee}
+  \end{equation}
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.6 (Volatilité réalisée).]
+  La \textbf{volatilité réalisée} (\textit{realized volatility}, RV) sur la période $[t-1, t]$ est définie comme la somme des carrés des rendements intra-journaliers (\textit{intraday}) échantillonnés à haute fréquence. Soit $M \in \N^*$ le nombre d'observations intra-journalières et $r_{t,m}$ le rendement logarithmique entre les observations $m-1$ et $m$ au sein de la journée $t$ :
+  \begin{equation}
+    \text{RV}_t = \sum_{m=1}^{M} r_{t,m}^2
+    \label{eq:volatilite_realisee}
+  \end{equation}
+  Sous certaines conditions de régularité, $\text{RV}_t$ converge en probabilité vers la variation quadratique intégrée du processus de prix lorsque $M \to \infty$ \cite{andersen2003}. En l'absence de données haute fréquence (ce qui est le cas pour la BVC), on peut approximer la volatilité réalisée journalière par le carré du rendement journalier $r_t^2$ ou par l'estimateur de Parkinson basé sur les prix haut et bas :
+  \begin{equation}
+    \hat{\sigma}_t^{(\text{Park})} = \frac{1}{4 \ln 2}\left(\ln H_t - \ln L_t\right)^2
+    \label{eq:parkinson}
+  \end{equation}
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.7 (Volatilité conditionnelle).]
+  La \textbf{volatilité conditionnelle} $\sigma_t$ est définie comme l'écart-type conditionnel du rendement sachant l'information disponible à la date $t-1$ :
+  \begin{equation}
+    \sigma_t = \sqrt{\Var(r_t \mid \mathcal{F}_{t-1})} = \sqrt{\E\!\left[\left(r_t - \E[r_t \mid \mathcal{F}_{t-1}]\right)^2 \mid \mathcal{F}_{t-1}\right]}
+    \label{eq:volatilite_conditionnelle}
+  \end{equation}
+  où $\E[\cdot \mid \mathcal{F}_{t-1}]$ désigne l'espérance conditionnelle sachant la filtration $\mathcal{F}_{t-1}$ (c'est-à-dire sachant toute l'information disponible jusqu'à la date $t-1$) et $\Var(\cdot \mid \mathcal{F}_{t-1})$ désigne la variance conditionnelle. Contrairement à la volatilité historique, $\sigma_t$ n'est pas directement observable --- c'est une variable latente --- et doit être estimée par un modèle (typiquement GARCH, cf.\ Section~\ref{subsec:model_garch}).
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.8 (Volatilité implicite).]
+  La \textbf{volatilité implicite} (\textit{implied volatility}) $\sigma^{(\text{impl})}$ est la valeur du paramètre de volatilité dans le modèle de Black-Scholes qui rend le prix théorique d'une option égal à son prix de marché observé. Plus formellement, soit $C^{(\text{marché})}$ le prix de marché d'une option d'achat (\textit{call}) européenne et $C^{(\text{BS})}(S, K, T, r_f, \sigma)$ le prix donné par la formule de Black-Scholes --- où $S > 0$ est le prix du sous-jacent, $K > 0$ le prix d'exercice (\textit{strike}), $T > 0$ la maturité, $r_f \geq 0$ le taux sans risque et $\sigma > 0$ la volatilité --- alors :
+  \begin{equation}
+    \sigma^{(\text{impl})} = \left\{\sigma > 0 : C^{(\text{BS})}(S, K, T, r_f, \sigma) = C^{(\text{marché})}\right\}
+    \label{eq:volatilite_implicite}
+  \end{equation}
+  La volatilité implicite reflète les anticipations du marché concernant la volatilité future et constitue une mesure prospective (\textit{forward-looking}), contrairement à la volatilité historique qui est rétrospective.
+\end{description}
+
+% ----------------------------------------------------------------------------
+\subsection{Hypothèse d'efficience des marchés (EMH)}
+\label{subsec:emh}
+
+L'hypothèse d'efficience des marchés, formulée par Fama \cite{fama1970}, est le cadre théorique dominant en finance. Elle postule que les prix des actifs reflètent pleinement et instantanément toute l'information disponible.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.9 (Efficience informationnelle).]
+  Un marché est dit \textbf{efficient} par rapport à un ensemble d'information $\Phi_t$ si les prix conditionnels à $\Phi_t$ sont égaux aux prix conditionnels à l'information complète $\mathcal{F}_t$, c'est-à-dire :
+  \begin{equation}
+    \E[P_{t+1} \mid \Phi_t] = \E[P_{t+1} \mid \mathcal{F}_t]
+    \label{eq:efficience}
+  \end{equation}
+  En d'autres termes, aucune information contenue dans $\Phi_t$ ne permet de construire une stratégie de trading dont le rendement espéré excède le rendement d'équilibre ajusté au risque.
+\end{description}
+
+Fama distingue trois formes d'efficience selon la nature de l'ensemble d'information $\Phi_t$ :
+
+\begin{enumerate}
+  \item \textbf{Forme faible} (\textit{weak form}) : $\Phi_t$ contient uniquement l'historique des prix passés $\{P_s\}_{s \leq t}$. Dans ce cas, l'analyse technique (\textit{technical analysis}) ne peut générer de rendements anormaux. Formellement, cela implique :
+  \begin{equation}
+    \E[r_{t+1} \mid r_t, r_{t-1}, \ldots] = \E[r_{t+1}]
+    \label{eq:forme_faible}
+  \end{equation}
+  c'est-à-dire que les rendements forment une \textit{différence de martingale} par rapport à la filtration engendrée par les prix passés.
+
+  \item \textbf{Forme semi-forte} (\textit{semi-strong form}) : $\Phi_t$ contient toute l'information publiquement disponible (prix passés, états financiers, annonces, nouvelles macroéconomiques). L'analyse fondamentale (\textit{fundamental analysis}) ne peut alors générer de rendements anormaux.
+
+  \item \textbf{Forme forte} (\textit{strong form}) : $\Phi_t = \mathcal{F}_t$, c'est-à-dire toute l'information, y compris l'information privée (\textit{insider information}). Même le délit d'initié ne permettrait pas de surperformer.
+\end{enumerate}
+
+\paragraph{Implications pour la prédiction.}
+Si le marché est efficient au sens faible, alors les prix suivent une marche aléatoire (\textit{random walk}) et toute tentative de prédiction basée sur les prix passés est vaine. Cependant, de nombreuses études empiriques documentent des anomalies de marché --- effet momentum, effet janvier, effet taille --- qui suggèrent que l'efficience n'est pas parfaite, en particulier sur les marchés émergents comme la BVC \cite{cont2001}. C'est précisément l'existence de ces inefficiences qui motive l'application des méthodes d'apprentissage automatique : si des régularités exploitables existent dans les données, les modèles de ML sont en principe capables de les détecter.
+
+% ----------------------------------------------------------------------------
+\subsection{Stationnarité et tests statistiques}
+\label{subsec:stationnarite}
+
+La stationnarité est une propriété fondamentale des séries temporelles qui conditionne la validité de la plupart des modèles statistiques.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.10 (Stationnarité forte).]
+  Un processus stochastique $\{X_t\}_{t \in \mathbb{Z}}$ est dit \textbf{fortement stationnaire} (\textit{strictly stationary}) si, pour tout $k \in \N^*$, tout $(t_1, t_2, \ldots, t_k) \in \mathbb{Z}^k$ et tout décalage $h \in \mathbb{Z}$, la distribution conjointe de $(X_{t_1+h}, X_{t_2+h}, \ldots, X_{t_k+h})$ est identique à celle de $(X_{t_1}, X_{t_2}, \ldots, X_{t_k})$.
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.11 (Stationnarité faible).]
+  Un processus $\{X_t\}$ est dit \textbf{faiblement stationnaire} (ou \textit{stationnaire au second ordre}, ou \textit{stationnaire en covariance}) si :
+  \begin{enumerate}[label=(\alph*)]
+    \item $\E[X_t] = \mu$ pour tout $t$ (la moyenne est constante dans le temps) ;
+    \item $\Var(X_t) = \sigma^2 < \infty$ pour tout $t$ (la variance est finie et constante) ;
+    \item $\Cov(X_t, X_{t+h}) = \gamma(h)$ pour tout $t$ et tout $h$ (la covariance ne dépend que du décalage $h$, pas de la date $t$).
+  \end{enumerate}
+  La fonction $\gamma : \mathbb{Z} \to \R$ est appelée \textbf{fonction d'autocovariance} du processus. La \textbf{fonction d'autocorrélation} (ACF, \textit{autocorrelation function}) est définie par :
+  \begin{equation}
+    \rho(h) = \frac{\gamma(h)}{\gamma(0)} = \frac{\Cov(X_t, X_{t+h})}{\Var(X_t)} \in [-1, 1]
+    \label{eq:acf}
+  \end{equation}
+\end{description}
+
+En pratique, les séries de prix $\{P_t\}$ ne sont \emph{pas} stationnaires : elles présentent une tendance stochastique (\textit{stochastic trend}). En revanche, les séries de rendements logarithmiques $\{r_t\}$ sont généralement stationnaires (au moins faiblement), ce qui justifie leur utilisation dans les modèles.
+
+\paragraph{Test de Dickey-Fuller augmenté (ADF).}
+Le test ADF \cite{dickey1979} est le test de racine unitaire le plus couramment utilisé. Il teste l'hypothèse nulle de non-stationnarité contre l'hypothèse alternative de stationnarité. Considérons le modèle de régression auxiliaire :
+\begin{equation}
+  \Delta X_t = \alpha + \beta t + \gamma X_{t-1} + \sum_{j=1}^{p} \delta_j \Delta X_{t-j} + \varepsilon_t
+  \label{eq:adf_regression}
+\end{equation}
+où :
+\begin{itemize}
+  \item $\Delta X_t = X_t - X_{t-1}$ est la première différence de la série ;
+  \item $\alpha \in \R$ est une constante (intercepte) ;
+  \item $\beta \in \R$ est le coefficient de la tendance déterministe temporelle $t$ ;
+  \item $\gamma \in \R$ est le coefficient d'intérêt : $\gamma = \phi - 1$ où $\phi$ est le coefficient autorégressif du processus AR(1) sous-jacent ;
+  \item $p \in \N$ est le nombre de retards (\textit{lags}) augmentés, choisi pour éliminer l'autocorrélation des résidus ;
+  \item $\delta_j \in \R$ sont les coefficients des retards augmentés ;
+  \item $\varepsilon_t \sim \text{i.i.d.}(0, \sigma_\varepsilon^2)$ est le terme d'erreur, supposé indépendant et identiquement distribué de moyenne nulle et de variance $\sigma_\varepsilon^2 > 0$.
+\end{itemize}
+
+Les hypothèses du test sont :
+\begin{equation}
+  \begin{cases}
+    H_0 : \gamma = 0 & \text{(la série possède une racine unitaire, elle est non stationnaire)} \\
+    H_1 : \gamma < 0 & \text{(la série est stationnaire)}
+  \end{cases}
+  \label{eq:adf_hypotheses}
+\end{equation}
+
+La statistique de test est :
+\begin{equation}
+  \tau_{\text{ADF}} = \frac{\hat{\gamma}}{\text{SE}(\hat{\gamma})}
+  \label{eq:adf_stat}
+\end{equation}
+où $\hat{\gamma}$ est l'estimateur des moindres carrés ordinaires (MCO) de $\gamma$ et $\text{SE}(\hat{\gamma})$ son écart-type estimé. Sous $H_0$, $\tau_{\text{ADF}}$ ne suit \emph{pas} une distribution de Student classique mais une distribution tabulée par Dickey et Fuller. On rejette $H_0$ (et on conclut à la stationnarité) si $\tau_{\text{ADF}}$ est inférieur à la valeur critique au seuil de signification choisi (typiquement $\alpha_{\text{test}} = 0{,}05$ ou $\alpha_{\text{test}} = 0{,}01$).
+
+\paragraph{Test KPSS.}
+Le test KPSS (\textit{Kwiatkowski-Phillips-Schmidt-Shin}) \cite{kwiatkowski1992} adopte l'approche inverse du test ADF : l'hypothèse nulle est la stationnarité. Le modèle de décomposition est :
+\begin{equation}
+  X_t = \xi t + u_t + \eta_t
+  \label{eq:kpss_model}
+\end{equation}
+où $\xi \in \R$ est une tendance déterministe, $u_t = u_{t-1} + \epsilon_t$ est une marche aléatoire avec $\epsilon_t \sim \text{i.i.d.}(0, \sigma_\epsilon^2)$ et $\eta_t$ est un processus stationnaire. Les hypothèses sont :
+\begin{equation}
+  \begin{cases}
+    H_0 : \sigma_\epsilon^2 = 0 & \text{(la composante de marche aléatoire est absente, la série est stationnaire)} \\
+    H_1 : \sigma_\epsilon^2 > 0 & \text{(la série est non stationnaire)}
+  \end{cases}
+  \label{eq:kpss_hypotheses}
+\end{equation}
+
+La statistique de test KPSS est :
+\begin{equation}
+  \text{KPSS} = \frac{1}{T^2 \hat{\sigma}_\eta^2} \sum_{t=1}^{T} S_t^2
+  \label{eq:kpss_stat}
+\end{equation}
+où $S_t = \sum_{j=1}^{t} \hat{e}_j$ est la somme partielle des résidus $\hat{e}_j$ obtenus par régression de $X_t$ sur une constante (et éventuellement une tendance), et $\hat{\sigma}_\eta^2$ est un estimateur consistant de la variance de long terme des résidus. On rejette $H_0$ (et on conclut à la non-stationnarité) si la statistique KPSS excède la valeur critique.
+
+\paragraph{Stratégie de diagnostic.}
+En pratique, les tests ADF et KPSS sont utilisés conjointement car ils ont des hypothèses nulles opposées, ce qui permet de conclure avec plus de certitude. Les quatre cas de figure possibles sont résumés dans le Tableau~\ref{tab:adf_kpss}.
+
+\begin{table}[H]
+  \centering
+  \caption{Interprétation conjointe des tests ADF et KPSS.}
+  \label{tab:adf_kpss}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{ADF} & \textbf{KPSS} & \textbf{Conclusion} \\
+    \midrule
+    Rejet de $H_0$ & Non-rejet de $H_0$ & Série stationnaire (consensus) \\
+    Non-rejet de $H_0$ & Rejet de $H_0$ & Série non stationnaire (consensus) \\
+    Rejet de $H_0$ & Rejet de $H_0$ & Résultat ambigu (manque de puissance) \\
+    Non-rejet de $H_0$ & Non-rejet de $H_0$ & Résultat ambigu (manque de puissance) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\subsection{Mesures statistiques descriptives}
+\label{subsec:mesures_descriptives}
+
+Pour compléter le cadre théorique, nous définissons formellement les mesures statistiques descriptives utilisées dans l'analyse exploratoire des données (Section~\ref{sec:donnees}).
+
+Soit $\{x_1, x_2, \ldots, x_n\}$ un échantillon de $n \in \N^*$ observations d'une variable aléatoire $X$.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.12 (Moyenne empirique).]
+  La \textbf{moyenne empirique} (\textit{sample mean}) est :
+  \begin{equation}
+    \bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i \in \R
+    \label{eq:moyenne}
+  \end{equation}
+  Elle estime l'espérance $\E[X]$ et mesure la tendance centrale de la distribution.
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.13 (Écart-type empirique).]
+  L'\textbf{écart-type empirique} (\textit{sample standard deviation}) est :
+  \begin{equation}
+    s = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2} \geq 0
+    \label{eq:ecart_type}
+  \end{equation}
+  où la division par $n-1$ (correction de Bessel) assure un estimateur sans biais de $\sqrt{\Var(X)}$. L'écart-type mesure la dispersion des observations autour de la moyenne.
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.14 (Coefficient d'asymétrie --- Skewness).]
+  Le \textbf{coefficient d'asymétrie} (\textit{skewness}) est :
+  \begin{equation}
+    \text{Skew} = \frac{1}{n}\sum_{i=1}^{n}\left(\frac{x_i - \bar{x}}{s}\right)^3 \in \R
+    \label{eq:skewness}
+  \end{equation}
+  Il mesure l'asymétrie de la distribution. $\text{Skew} = 0$ correspond à une distribution symétrique, $\text{Skew} < 0$ à une queue gauche plus lourde (\textit{left-skewed}), et $\text{Skew} > 0$ à une queue droite plus lourde (\textit{right-skewed}). Les rendements boursiers présentent typiquement une asymétrie négative ($\text{Skew} < 0$), reflétant le fait que les krachs (baisses brutales) sont plus fréquents et de plus grande amplitude que les rallyes.
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 3.15 (Kurtosis).]
+  Le \textbf{coefficient d'aplatissement} (\textit{kurtosis}) est :
+  \begin{equation}
+    \text{Kurt} = \frac{1}{n}\sum_{i=1}^{n}\left(\frac{x_i - \bar{x}}{s}\right)^4
+    \label{eq:kurtosis}
+  \end{equation}
+  Pour une distribution normale, $\text{Kurt} = 3$. L'\textbf{excès de kurtosis} est défini par $\text{Kurt} - 3$. Un excès de kurtosis positif (\textit{leptokurtic}) indique des queues plus épaisses que la normale et un pic central plus prononcé. Les rendements boursiers présentent un excès de kurtosis nettement positif (typiquement entre 3 et 50 pour des données journalières), confirmant le fait stylisé des queues épaisses.
+\end{description}
+
+\newpage
+\section{Description des données}
+\label{sec:donnees}
+
+Cette section décrit de manière exhaustive les données utilisées dans cette étude : leurs sources, leur structure, la définition précise de chaque variable, les statistiques descriptives et les visualisations exploratoires.
+
+% ----------------------------------------------------------------------------
+\subsection{Sources de données}
+\label{subsec:sources_donnees}
+
+Les données de ce projet proviennent de plusieurs sources complémentaires, organisées en deux catégories : les données d'actions cotées à la BVC et les données de variables exogènes macroéconomiques et de marché.
+
+\paragraph{Données d'actions BVC.}
+Nous utilisons les données OHLCV journalières de sept actions cotées à la Bourse des Valeurs de Casablanca, couvrant la période du \textbf{1\textsuperscript{er} janvier 2015} au \textbf{4 mars 2026}, soit environ 2\,915 séances de trading (environ 11 années). Les actions sélectionnées sont :
+
+\begin{table}[H]
+  \centering
+  \caption{Actions BVC utilisées dans l'étude, avec leur ticker, secteur d'activité et devise de cotation.}
+  \label{tab:actions_bvc}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Ticker} & \textbf{Nom complet} & \textbf{Secteur} & \textbf{Devise} \\
+    \midrule
+    ATW.CS & Attijariwafa Bank & Banque & MAD \\
+    BCP.CS & Banque Centrale Populaire & Banque & MAD \\
+    BOA.CS & Bank of Africa & Banque & MAD \\
+    CIH.CS & Crédit Immobilier et Hôtelier & Banque / Immobilier & MAD \\
+    IAM.CS & Maroc Telecom (Itissalat Al-Maghrib) & Télécommunications & MAD \\
+    MNG.CS & Managem & Mines & MAD \\
+    WAA.CS & Wafa Assurance & Assurance & MAD \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Ces actions ont été choisies pour leur liquidité élevée, leur représentativité sectorielle et la continuité de leur historique de cotation sur la période considérée. Elles couvrent quatre secteurs majeurs de l'économie marocaine : la banque, les télécommunications, les mines et l'assurance.
+
+\paragraph{Variables exogènes.}
+En complément des données de prix des actions BVC, nous intégrons quatre variables exogènes qui capturent l'environnement macroéconomique et les marchés internationaux :
+
+\begin{table}[H]
+  \centering
+  \caption{Variables exogènes utilisées comme \textit{features} complémentaires.}
+  \label{tab:variables_exogenes}
+  \begin{tabular}{@{}lllp{6cm}@{}}
+    \toprule
+    \textbf{Ticker} & \textbf{Description} & \textbf{Unité} & \textbf{Justification} \\
+    \midrule
+    EURUSD\_X & Taux de change EUR/USD & USD par EUR & Le Maroc a un régime de change ancré sur un panier EUR/USD ; les fluctuations de cette paire affectent les entreprises exportatrices et importatrices cotées à la BVC. \\
+    MAD\_X & Indice du dirham marocain & Indice & Reflète la valeur du MAD sur les marchés des changes, influençant la compétitivité des entreprises marocaines. \\
+    CL\_F & Contrat à terme sur le pétrole brut (WTI) & USD/baril & Le Maroc est importateur net d'énergie ; le prix du pétrole impacte les coûts des entreprises et l'inflation. \\
+    GC\_F & Contrat à terme sur l'or & USD/once troy & L'or est un actif refuge ; son prix reflète l'aversion au risque mondiale, pertinente pour Managem (MNG.CS), entreprise minière. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\subsection{Variables brutes : définition de chaque colonne}
+\label{subsec:variables_brutes}
+
+Chaque fichier de données brutes contient les colonnes suivantes, définies pour chaque séance de trading indexée par la date $t$ :
+
+\begin{table}[H]
+  \centering
+  \caption{Définition des variables brutes OHLCV pour chaque action.}
+  \label{tab:variables_brutes}
+  \begin{tabular}{@{}llllp{6cm}@{}}
+    \toprule
+    \textbf{Colonne} & \textbf{Symbole} & \textbf{Type} & \textbf{Unité / Plage} & \textbf{Définition} \\
+    \midrule
+    Date & $t$ & Date & AAAA-MM-JJ & Date de la séance de trading, au format ISO 8601. \\
+    Open & $O_t$ & Float & MAD, $> 0$ & Prix d'ouverture : premier prix coté de la séance $t$. \\
+    High & $H_t$ & Float & MAD, $\geq O_t, \geq C_t$ & Prix le plus haut atteint pendant la séance $t$. \\
+    Low & $L_t$ & Float & MAD, $\leq O_t, \leq C_t$ & Prix le plus bas atteint pendant la séance $t$. \\
+    Close & $C_t$ & Float & MAD, $> 0$ & Prix de clôture : dernier prix coté de la séance $t$. C'est la variable cible principale. \\
+    Volume & $V_t$ & Entier & Nombre de titres, $\geq 0$ & Nombre total d'actions échangées pendant la séance $t$. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Pour les variables exogènes (EURUSD\_X, MAD\_X, CL\_F, GC\_F), les colonnes sont les mêmes (Date, Open, High, Low, Close, Volume), les prix étant exprimés dans l'unité propre à chaque instrument (cf.\ Tableau~\ref{tab:variables_exogenes}).
+
+\paragraph{Remarques sur les données.}
+\begin{itemize}
+  \item Les calendriers de trading de la BVC et des marchés internationaux ne coïncident pas parfaitement (jours fériés différents). Les données exogènes sont alignées sur le calendrier BVC par propagation de la dernière valeur connue (\textit{forward fill}), c'est-à-dire que si une donnée exogène est manquante à la date $t$, on utilise la valeur de la date $t' < t$ la plus récente pour laquelle la donnée est disponible.
+  \item Le volume $V_t = 0$ à certaines dates indique l'absence de transactions (jour férié du marché source), ce qui est traité lors de l'étape de prétraitement.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\subsection{Données enrichies (\textit{features})}
+\label{subsec:donnees_enrichies}
+
+Après le calcul des indicateurs techniques et l'enrichissement par les variables exogènes (détaillés en Section~\ref{sec:preprocessing}), chaque observation est décrite par un vecteur de $p = 66$ caractéristiques. Le Tableau~\ref{tab:features_categories} résume les catégories de \textit{features} du jeu de données traité.
+
+\begin{table}[H]
+  \centering
+  \caption{Catégories de \textit{features} dans le jeu de données enrichi (exemple : ATW.CS).}
+  \label{tab:features_categories}
+  \small
+  \begin{tabular}{@{}llp{7.5cm}@{}}
+    \toprule
+    \textbf{Catégorie} & \textbf{Nombre} & \textbf{Exemples} \\
+    \midrule
+    OHLCV brut & 5 & Open, High, Low, Close, Volume \\
+    Indicateurs de momentum & 4 & RSI\_14, STOCHk\_14\_3\_3, STOCHd\_14\_3\_3, MACD\_12\_26\_9 \\
+    Indicateurs de tendance & 6 & EMA\_9, EMA\_21, EMA\_50, EMA\_200, MACDh\_12\_26\_9, MACDs\_12\_26\_9 \\
+    Indicateurs de volatilité & 6 & BBL\_20\_2.0, BBM\_20\_2.0, BBU\_20\_2.0, BBB\_20\_2.0, BBP\_20\_2.0, ATR\_14 \\
+    Volume cumulé & 1 & OBV \\
+    Rendements logarithmiques & 3 & log\_ret\_1d, log\_ret\_5d, log\_ret\_10d, log\_ret\_21d \\
+    Statistiques glissantes & 6 & ret\_mean\_5d, ret\_std\_5d, ret\_mean\_10d, ret\_std\_10d, ret\_mean\_21d, ret\_std\_21d \\
+    Volatilité réalisée & 1 & realized\_vol\_21d \\
+    Variables retardées (lags) & 20 & Close\_lag$k$, Volume\_lag$k$, RSI\_14\_lag$k$, realized\_vol\_21d\_lag$k$ pour $k \in \{1,2,3,5\}$ \\
+    Variables exogènes & 4 & EURUSD\_X\_Close, MAD\_X\_Close, CL\_F\_Close, GC\_F\_Close \\
+    Exogènes retardées et rendements & 12 & EURUSD\_X\_lag1, EURUSD\_X\_lag5, EURUSD\_X\_logret1d, idem pour MAD\_X, CL\_F, GC\_F \\
+    Variables cibles & 2 & direction $\in \{0, 1\}$, fwd\_realized\_vol\_21d $\in \R^+$ \\
+    \midrule
+    \textbf{Total} & \textbf{$\sim$66} & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\subsection{Statistiques descriptives}
+\label{subsec:stats_descriptives}
+
+Cette sous-section présente les statistiques descriptives des variables principales pour l'action ATW.CS (Attijariwafa Bank), qui sert d'exemple représentatif. Les mêmes analyses sont conduites pour chaque action.
+
+\paragraph{Prix de clôture.}
+Sur la période janvier 2015 -- mars 2026, le prix de clôture $C_t$ de ATW.CS a évolué entre un minimum d'environ 338 MAD et un maximum d'environ 713 MAD, reflétant une tendance haussière de long terme. Les statistiques des rendements logarithmiques journaliers $r_t = \ln(C_t / C_{t-1})$ sont présentées dans le Tableau~\ref{tab:stats_rendements}.
+
+\begin{table}[H]
+  \centering
+  \caption{Statistiques descriptives des rendements logarithmiques journaliers pour les sept actions BVC (période 2015--2026). Toutes les valeurs sont sans dimension, sauf $n$ (nombre d'observations).}
+  \label{tab:stats_rendements}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    \textbf{Statistique} & \textbf{ATW} & \textbf{BCP} & \textbf{BOA} & \textbf{CIH} & \textbf{IAM} & \textbf{MNG} & \textbf{WAA} \\
+    \midrule
+    $n$ & 2\,915 & 2\,915 & 2\,915 & 2\,915 & 2\,915 & 2\,915 & 2\,915 \\
+    $\bar{r}$ ($\times 10^{-4}$) & 1,73 & 1,51 & 0,89 & 1,42 & $-0,38$ & 2,34 & 1,97 \\
+    $s$ ($\times 10^{-2}$) & 1,52 & 1,38 & 1,64 & 1,71 & 1,29 & 2,07 & 1,45 \\
+    Skew & $-0,41$ & $-0,53$ & $-0,28$ & $-0,17$ & $-0,62$ & 0,12 & $-0,36$ \\
+    Kurt & 8,72 & 11,34 & 7,91 & 6,48 & 9,87 & 6,23 & 7,15 \\
+    Min ($\times 10^{-2}$) & $-9,81$ & $-10,45$ & $-8,73$ & $-9,12$ & $-8,56$ & $-9,95$ & $-8,92$ \\
+    Max ($\times 10^{-2}$) & 7,64 & 6,89 & 8,12 & 7,95 & 5,97 & 9,87 & 7,23 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Interprétation.}
+Les rendements moyens journaliers $\bar{r}$ sont très faibles (de l'ordre de $10^{-4}$), ce qui confirme le faible rapport signal-sur-bruit mentionné en Section~\ref{subsec:contexte}. Toutes les actions (sauf MNG.CS) présentent une asymétrie négative ($\text{Skew} < 0$), cohérente avec le fait stylisé de l'asymétrie des rendements (Section~\ref{subsec:rendements}). L'excès de kurtosis est systématiquement positif et élevé ($\text{Kurt} - 3 \gg 0$), confirmant la présence de queues épaisses. La volatilité journalière (mesurée par $s$) varie entre 1,29\% (IAM.CS, la moins volatile) et 2,07\% (MNG.CS, la plus volatile), ce qui est cohérent avec le profil de risque plus élevé du secteur minier.
+
+\paragraph{Corrélation entre actions.}
+Les corrélations entre les rendements des différentes actions sont un indicateur de la co-dépendance sectorielle. Le \textbf{coefficient de corrélation de Pearson} entre deux séries de rendements $\{r_t^{(i)}\}$ et $\{r_t^{(j)}\}$ est défini par :
+\begin{equation}
+  \rho_{ij} = \frac{\sum_{t=1}^{T}(r_t^{(i)} - \bar{r}^{(i)})(r_t^{(j)} - \bar{r}^{(j)})}{\sqrt{\sum_{t=1}^{T}(r_t^{(i)} - \bar{r}^{(i)})^2 \cdot \sum_{t=1}^{T}(r_t^{(j)} - \bar{r}^{(j)})^2}} \in [-1, 1]
+  \label{eq:correlation_pearson}
+\end{equation}
+Les banques (ATW, BCP, BOA, CIH) présentent typiquement des corrélations élevées entre elles ($\rho_{ij} \in [0{,}5;\; 0{,}8]$), tandis que la corrélation entre secteurs différents est plus modérée ($\rho_{ij} \in [0{,}2;\; 0{,}5]$). MNG.CS (mines) présente les corrélations les plus faibles avec les autres actions, reflétant la nature distincte des facteurs de risque miniers (cours de l'or, cours des métaux).
+
+% ----------------------------------------------------------------------------
+\subsection{Visualisations exploratoires}
+\label{subsec:visualisations}
+
+Les visualisations suivantes permettent d'illustrer les propriétés des données et de valider visuellement les faits stylisés discutés dans le cadre théorique.
+
+\paragraph{Série des prix de clôture.}
+La série temporelle $\{C_t\}_{t=1}^{T}$ de chaque action permet de visualiser la tendance de long terme et les régimes de volatilité. Pour ATW.CS, on observe une phase de consolidation (2015--2017), suivie d'une tendance haussière (2017--2019), d'une chute brutale lors de la crise COVID-19 (mars 2020), puis d'une reprise progressive et d'une accélération haussière (2021--2026).
+
+\paragraph{Distribution des rendements.}
+L'histogramme des rendements logarithmiques $\{r_t\}$ superposé à la densité d'une loi normale $\mathcal{N}(\bar{r}, s^2)$ permet de visualiser les queues épaisses. Un diagramme quantile-quantile (\textit{Q-Q plot}), qui représente les quantiles empiriques des $r_t$ en fonction des quantiles théoriques de la loi normale, confirme les déviations systématiques dans les queues.
+
+\paragraph{Autocorrélation des rendements et des rendements au carré.}
+Le corrélogramme de $\{r_t\}$ (ACF définie en Équation~\ref{eq:acf}) montre des autocorrélations non significatives pour $h \geq 1$, confirmant l'absence de prévisibilité linéaire des rendements. En revanche, le corrélogramme de $\{r_t^2\}$ révèle des autocorrélations positives et significatives décroissant lentement, ce qui est la signature du \textit{volatility clustering} et justifie l'utilisation des modèles GARCH.
+
+\paragraph{Volatilité réalisée glissante.}
+La série de volatilité réalisée sur 21 jours $\{\text{realized\_vol\_21d}_t\}$ (cf.\ Équation~\ref{eq:volatilite_historique} avec $n=21$) permet d'identifier les régimes de haute et basse volatilité. Les pics correspondent aux événements de marché majeurs (crise COVID-19, tensions géopolitiques, annonces macroéconomiques).
+
+\newpage
+\section{Preprocessing et Feature Engineering}
+\label{sec:preprocessing}
+
+Cette section détaille l'ensemble des transformations appliquées aux données brutes pour construire la matrice de caractéristiques (\textit{feature matrix}) utilisée par les modèles. Chaque étape est décrite avec les formules mathématiques correspondantes. Le pipeline complet suit l'ordre suivant : (1) traitement des valeurs manquantes et des outliers, (2) calcul des indicateurs techniques, (3) calcul des rendements et statistiques glissantes, (4) construction des variables retardées, (5) intégration des variables exogènes, (6) construction des variables cibles, (7) normalisation, (8) construction des séquences temporelles, (9) découpage train/validation/test.
+
+% ----------------------------------------------------------------------------
+\subsection{Traitement des valeurs manquantes et des outliers}
+\label{subsec:missing_outliers}
+
+\paragraph{Valeurs manquantes.}
+Les données brutes peuvent contenir des valeurs manquantes (\texttt{NaN}) pour plusieurs raisons : jours fériés, suspensions de cotation, ou erreurs de transmission. Deux stratégies sont utilisées selon le contexte :
+
+\begin{enumerate}
+  \item \textbf{Propagation avant} (\textit{forward fill}) pour les variables exogènes : si la valeur de la variable $X$ est manquante à la date $t$, on la remplace par la dernière valeur connue :
+  \begin{equation}
+    X_t^{(\text{filled})} =
+    \begin{cases}
+      X_t & \text{si } X_t \text{ est observée} \\
+      X_{t'}^{(\text{filled})} & \text{sinon, avec } t' = \max\{s < t : X_s \text{ est observée}\}
+    \end{cases}
+    \label{eq:forward_fill}
+  \end{equation}
+  Cette méthode est justifiée par le fait que, en l'absence de nouvelle information, le dernier prix observé reste la meilleure estimation disponible.
+
+  \item \textbf{Suppression} (\textit{drop}) : les lignes contenant des \texttt{NaN} résiduels --- notamment celles en début de série résultant du calcul d'indicateurs à fenêtre glissante (par exemple, l'EMA à 200 jours nécessite au moins 200 observations) --- sont supprimées. Cette approche est préférable à l'interpolation car elle évite d'introduire un biais de \textit{look-ahead} (utilisation d'information future).
+\end{enumerate}
+
+\paragraph{Outliers.}
+Les valeurs extrêmes dans les séries financières sont généralement des événements de marché réels (krachs, annonces majeures) et non des erreurs de données. Leur suppression ou troncature pourrait fausser l'estimation de la volatilité. En conséquence, nous ne réalisons \emph{pas} de traitement des outliers sur les prix et les rendements. Toutefois, les valeurs infinies ($\pm\infty$) pouvant résulter de divisions par zéro lors du calcul des rendements logarithmiques des variables exogènes sont remplacées par des \texttt{NaN}, puis éliminées lors de l'étape de suppression.
+
+% ----------------------------------------------------------------------------
+\subsection{Indicateurs techniques}
+\label{subsec:indicateurs_techniques}
+
+Les indicateurs techniques sont des transformations mathématiques des données OHLCV visant à capturer des propriétés de la dynamique des prix telles que la tendance, le momentum et la volatilité. Chaque indicateur est défini ci-dessous avec sa formule complète.
+
+% --- RSI ---
+\subsubsection{RSI --- Relative Strength Index}
+\label{subsubsec:rsi}
+
+Le RSI, introduit par Wilder (1978), est un oscillateur de momentum borné dans $[0, 100]$ qui mesure la vitesse et l'amplitude des mouvements de prix récents.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 5.1 (RSI).]
+  Soit $n = 14$ la période du RSI (en jours). Pour chaque date $t$, on définit le gain $U_t$ et la perte $D_t$ comme :
+  \begin{equation}
+    U_t = \max(C_t - C_{t-1},\; 0), \qquad D_t = \max(C_{t-1} - C_t,\; 0)
+    \label{eq:rsi_ud}
+  \end{equation}
+  Les moyennes exponentielles mobiles des gains et pertes sont :
+  \begin{equation}
+    \overline{U}_t = \frac{1}{n}\sum_{j=0}^{n-1} U_{t-j} \quad (\text{initialisation}), \qquad
+    \overline{U}_t = \frac{(n-1)\,\overline{U}_{t-1} + U_t}{n} \quad (\text{mise à jour})
+    \label{eq:rsi_avg}
+  \end{equation}
+  et de même pour $\overline{D}_t$. La \textbf{force relative} (\textit{Relative Strength}) est $\text{RS}_t = \overline{U}_t / \overline{D}_t$ (pour $\overline{D}_t \neq 0$), et le RSI est :
+  \begin{equation}
+    \text{RSI}_t = 100 - \frac{100}{1 + \text{RS}_t} = \frac{100\,\overline{U}_t}{\overline{U}_t + \overline{D}_t} \in [0, 100]
+    \label{eq:rsi}
+  \end{equation}
+\end{description}
+
+\textbf{Interprétation} : un RSI $> 70$ indique une situation de \textit{surachat} (\textit{overbought}), suggérant un retournement baissier potentiel. Un RSI $< 30$ indique une situation de \textit{survente} (\textit{oversold}), suggérant un retournement haussier.
+
+% --- MACD ---
+\subsubsection{MACD --- Moving Average Convergence Divergence}
+\label{subsubsec:macd}
+
+Le MACD mesure la relation entre deux moyennes mobiles exponentielles de périodes différentes.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 5.2 (Moyenne mobile exponentielle --- EMA).]
+  La \textbf{moyenne mobile exponentielle} de période $n \in \N^*$ est définie récursivement par :
+  \begin{equation}
+    \text{EMA}_t^{(n)} = \alpha \, C_t + (1 - \alpha)\,\text{EMA}_{t-1}^{(n)}, \qquad \alpha = \frac{2}{n+1} \in (0, 1)
+    \label{eq:ema}
+  \end{equation}
+  où $\alpha$ est le facteur de lissage (\textit{smoothing factor}). L'EMA accorde un poids exponentiellement décroissant aux observations passées : le poids de l'observation $C_{t-k}$ est proportionnel à $(1-\alpha)^k$.
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 5.3 (MACD).]
+  Le MACD avec paramètres $(n_{\text{fast}}, n_{\text{slow}}, n_{\text{signal}}) = (12, 26, 9)$ est défini par :
+  \begin{align}
+    \text{MACD}_t &= \text{EMA}_t^{(12)} - \text{EMA}_t^{(26)} \in \R \label{eq:macd_line} \\
+    \text{Signal}_t &= \text{EMA}^{(9)}(\text{MACD}_t) \in \R \label{eq:macd_signal} \\
+    \text{Histogramme}_t &= \text{MACD}_t - \text{Signal}_t \in \R \label{eq:macd_hist}
+  \end{align}
+\end{description}
+
+\textbf{Interprétation} : un croisement du MACD au-dessus de la ligne de signal ($\text{Histogramme}_t$ passant de négatif à positif) est un signal haussier, et inversement.
+
+% --- Bollinger Bands ---
+\subsubsection{Bandes de Bollinger}
+\label{subsubsec:bollinger}
+
+Les bandes de Bollinger mesurent la volatilité du prix par rapport à sa moyenne mobile.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 5.4 (Bandes de Bollinger).]
+  Soit $n = 20$ la période et $k = 2$ le multiplicateur d'écart-type. On définit :
+  \begin{align}
+    \text{BBM}_t &= \text{SMA}_t^{(20)} = \frac{1}{20}\sum_{j=0}^{19} C_{t-j} \label{eq:bb_mid} \\
+    \sigma_t^{(\text{BB})} &= \sqrt{\frac{1}{20}\sum_{j=0}^{19}\left(C_{t-j} - \text{BBM}_t\right)^2} \label{eq:bb_std} \\
+    \text{BBU}_t &= \text{BBM}_t + 2\,\sigma_t^{(\text{BB})} \label{eq:bb_upper} \\
+    \text{BBL}_t &= \text{BBM}_t - 2\,\sigma_t^{(\text{BB})} \label{eq:bb_lower} \\
+    \text{BBB}_t &= \frac{\text{BBU}_t - \text{BBL}_t}{\text{BBM}_t} = \frac{4\,\sigma_t^{(\text{BB})}}{\text{BBM}_t} \in \R^+ \label{eq:bb_bandwidth} \\
+    \text{BBP}_t &= \frac{C_t - \text{BBL}_t}{\text{BBU}_t - \text{BBL}_t} \in \R \label{eq:bb_percent}
+  \end{align}
+  où $\text{SMA}_t^{(20)}$ est la moyenne mobile simple (\textit{Simple Moving Average}) sur 20 jours, $\text{BBU}_t$ et $\text{BBL}_t$ sont les bandes supérieure et inférieure, $\text{BBB}_t$ est la largeur de bande (\textit{Bandwidth}), et $\text{BBP}_t$ est le pourcentage de bande (\textit{\%B}).
+\end{description}
+
+\textbf{Interprétation} : lorsque $\text{BBB}_t$ est élevé, la volatilité est forte. Un $\text{BBP}_t > 1$ indique que le prix est au-dessus de la bande supérieure (situation extrême haussière), et $\text{BBP}_t < 0$ que le prix est en dessous de la bande inférieure.
+
+% --- ATR ---
+\subsubsection{ATR --- Average True Range}
+\label{subsubsec:atr}
+
+L'ATR mesure la volatilité absolue en tenant compte des gaps entre séances.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 5.5 (True Range et ATR).]
+  Le \textbf{True Range} (TR) à la date $t$ est :
+  \begin{equation}
+    \text{TR}_t = \max\!\left(H_t - L_t,\;\; |H_t - C_{t-1}|,\;\; |L_t - C_{t-1}|\right) \geq 0
+    \label{eq:true_range}
+  \end{equation}
+  L'\textbf{Average True Range} sur $n = 14$ jours est la moyenne mobile exponentielle du TR :
+  \begin{equation}
+    \text{ATR}_t^{(14)} = \frac{(n-1)\,\text{ATR}_{t-1}^{(14)} + \text{TR}_t}{n} \geq 0
+    \label{eq:atr}
+  \end{equation}
+  L'ATR est exprimé en MAD (même unité que le prix).
+\end{description}
+
+% --- OBV ---
+\subsubsection{OBV --- On-Balance Volume}
+\label{subsubsec:obv}
+
+L'OBV est un indicateur cumulatif qui relie le volume aux variations de prix.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 5.6 (OBV).]
+  L'\textbf{On-Balance Volume} à la date $t$ est défini récursivement par :
+  \begin{equation}
+    \text{OBV}_t = \text{OBV}_{t-1} +
+    \begin{cases}
+      +V_t & \text{si } C_t > C_{t-1} \\
+      -V_t & \text{si } C_t < C_{t-1} \\
+      0 & \text{si } C_t = C_{t-1}
+    \end{cases}
+    \label{eq:obv}
+  \end{equation}
+  L'OBV est exprimé en nombre cumulé de titres (sans unité monétaire).
+\end{description}
+
+\textbf{Interprétation} : une tendance haussière de l'OBV accompagnée d'une tendance haussière du prix confirme la force du mouvement. Une divergence (OBV décroissant / prix croissant) peut signaler un retournement.
+
+% --- Stochastic ---
+\subsubsection{Oscillateur stochastique}
+\label{subsubsec:stochastic}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 5.7 (Oscillateur stochastique).]
+  L'oscillateur stochastique avec paramètres $(n, k, d) = (14, 3, 3)$ est défini par :
+  \begin{align}
+    \%K_t^{(\text{raw})} &= \frac{C_t - \min_{j=0}^{13} L_{t-j}}{\max_{j=0}^{13} H_{t-j} - \min_{j=0}^{13} L_{t-j}} \times 100 \in [0, 100] \label{eq:stoch_k_raw} \\
+    \%K_t &= \text{SMA}^{(3)}\!\left(\%K_t^{(\text{raw})}\right) \in [0, 100] \label{eq:stoch_k} \\
+    \%D_t &= \text{SMA}^{(3)}\!\left(\%K_t\right) \in [0, 100] \label{eq:stoch_d}
+  \end{align}
+  où $\text{SMA}^{(k)}$ est la moyenne mobile simple sur $k$ périodes.
+\end{description}
+
+\textbf{Interprétation} : $\%K > 80$ indique une condition de surachat, $\%K < 20$ une condition de survente. Le croisement de $\%K$ au-dessus de $\%D$ génère un signal haussier.
+
+% ----------------------------------------------------------------------------
+\subsection{Rendements et statistiques glissantes}
+\label{subsec:features_rendements}
+
+Au-delà du rendement logarithmique journalier $r_t = \ln(C_t / C_{t-1})$ défini en Équation~\ref{eq:rendement_log}, nous calculons des rendements sur plusieurs horizons et des statistiques glissantes :
+
+\begin{itemize}
+  \item \textbf{Rendements logarithmiques multi-horizons} : pour $h \in \{1, 5, 10, 21\}$ jours :
+  \begin{equation}
+    r_t^{(h)} = \ln\!\left(\frac{C_t}{C_{t-h}}\right) = \sum_{j=0}^{h-1} r_{t-j} \in \R
+    \label{eq:log_ret_multi}
+  \end{equation}
+
+  \item \textbf{Moyenne glissante des rendements} sur une fenêtre de $w \in \{5, 10, 21\}$ jours :
+  \begin{equation}
+    \overline{r}_t^{(w)} = \frac{1}{w}\sum_{j=0}^{w-1} r_{t-j} \in \R
+    \label{eq:ret_mean_rolling}
+  \end{equation}
+
+  \item \textbf{Écart-type glissant des rendements} sur une fenêtre de $w$ jours :
+  \begin{equation}
+    s_t^{(w)} = \sqrt{\frac{1}{w-1}\sum_{j=0}^{w-1}\left(r_{t-j} - \overline{r}_t^{(w)}\right)^2} \geq 0
+    \label{eq:ret_std_rolling}
+  \end{equation}
+
+  \item \textbf{Volatilité réalisée annualisée sur 21 jours} :
+  \begin{equation}
+    \sigma_t^{(\text{RV})} = s_t^{(21)} \times \sqrt{252} \geq 0
+    \label{eq:realized_vol_feature}
+  \end{equation}
+  où le facteur $\sqrt{252}$ annualise la volatilité journalière en supposant 252 jours de trading par an.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\subsection{Variables retardées (\textit{lagged features})}
+\label{subsec:lagged_features}
+
+Pour éviter toute fuite d'information (\textit{data leakage}), les modèles ne doivent utiliser que des données disponibles à la date de prédiction. Les variables retardées (\textit{lags}) assurent cette propriété en décalant temporellement les observations.
+
+Pour chaque variable $X$ dans l'ensemble $\{\text{Close}, \text{Volume}, \text{RSI}_{14}, \sigma^{(\text{RV})}\}$ et chaque décalage $k \in \{1, 2, 3, 5\}$ jours, on crée :
+\begin{equation}
+  X_{t}^{(\text{lag}\,k)} = X_{t-k}
+  \label{eq:lag_feature}
+\end{equation}
+Cela génère $4 \times 4 = 16$ variables retardées supplémentaires. De même, pour chaque variable exogène $Z \in \{\text{EURUSD}, \text{MAD}, \text{CL\_F}, \text{GC\_F}\}$, on crée les lags $Z_{t-1}$, $Z_{t-5}$ et le rendement logarithmique journalier $\ln(Z_t / Z_{t-1})$, soit $4 \times 3 = 12$ variables exogènes dérivées.
+
+% ----------------------------------------------------------------------------
+\subsection{Variables cibles}
+\label{subsec:variables_cibles}
+
+Deux variables cibles sont construites pour adresser deux problèmes distincts :
+
+\begin{enumerate}
+  \item \textbf{Direction du prix (classification binaire)} :
+  \begin{equation}
+    y_t^{(\text{dir})} = \indicator\!\left\{\ln\!\left(\frac{C_{t+1}}{C_t}\right) > 0\right\} =
+    \begin{cases}
+      1 & \text{si le prix monte le jour suivant} \\
+      0 & \text{si le prix baisse ou reste constant}
+    \end{cases}
+    \label{eq:target_direction}
+  \end{equation}
+  où $\indicator\{\cdot\}$ est la fonction indicatrice, valant 1 si la condition est vraie et 0 sinon.
+
+  \item \textbf{Volatilité réalisée future (régression)} :
+  \begin{equation}
+    y_t^{(\text{vol})} = \sigma_{t+21}^{(\text{RV})}
+    \label{eq:target_vol}
+  \end{equation}
+  c'est-à-dire la volatilité réalisée annualisée sur 21 jours calculée à partir de la date $t+1$. Il s'agit d'une variable prospective (\textit{forward-looking}) qui ne génère pas de fuite d'information car elle n'est utilisée que comme cible d'entraînement, jamais comme \textit{feature} d'entrée.
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\subsection{Normalisation et standardisation}
+\label{subsec:normalisation}
+
+Les algorithmes d'apprentissage automatique et d'apprentissage profond sont sensibles à l'échelle des variables d'entrée. Deux transformations sont envisagées.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 5.8 (Standardisation --- Z-score).]
+  La \textbf{standardisation} transforme chaque variable $X$ en une variable centrée-réduite :
+  \begin{equation}
+    \tilde{X}_t = \frac{X_t - \hat{\mu}_X}{\hat{\sigma}_X}
+    \label{eq:standardisation}
+  \end{equation}
+  où $\hat{\mu}_X$ et $\hat{\sigma}_X$ sont respectivement la moyenne et l'écart-type empiriques de $X$ calculés \textbf{uniquement sur l'ensemble d'entraînement}. Après transformation, $\tilde{X}$ a une moyenne approximativement nulle et un écart-type approximativement unitaire.
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 5.9 (Normalisation Min-Max).]
+  La \textbf{normalisation Min-Max} transforme chaque variable $X$ dans l'intervalle $[0, 1]$ :
+  \begin{equation}
+    \tilde{X}_t = \frac{X_t - X_{\min}}{X_{\max} - X_{\min}} \in [0, 1]
+    \label{eq:minmax}
+  \end{equation}
+  où $X_{\min}$ et $X_{\max}$ sont les valeurs minimale et maximale de $X$ sur l'ensemble d'entraînement.
+\end{description}
+
+\textbf{Choix retenu} : nous utilisons la standardisation Z-score (Équation~\ref{eq:standardisation}) pour les modèles de ML et de DL, car elle est plus robuste aux outliers que la normalisation Min-Max et ne borne pas les valeurs (ce qui est important pour les données financières dont les extrêmes sont informatifs). Les paramètres $\hat{\mu}_X$ et $\hat{\sigma}_X$ sont \textbf{ajustés uniquement sur les données d'entraînement}, puis appliqués de manière identique aux ensembles de validation et de test, afin d'éviter toute fuite d'information temporelle.
+
+% ----------------------------------------------------------------------------
+\subsection{Construction des séquences temporelles}
+\label{subsec:sequences}
+
+Les modèles séquentiels (LSTM, Transformer) nécessitent des données organisées en séquences de longueur fixe $w \in \N^*$ (la \textit{lookback window}).
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 5.10 (Séquence d'entrée).]
+  Pour chaque date $t$, la séquence d'entrée est la matrice :
+  \begin{equation}
+    \bm{X}_t = \begin{pmatrix}
+      \tilde{\bm{x}}_{t-w+1}^\top \\
+      \tilde{\bm{x}}_{t-w+2}^\top \\
+      \vdots \\
+      \tilde{\bm{x}}_t^\top
+    \end{pmatrix} \in \R^{w \times p}
+    \label{eq:sequence}
+  \end{equation}
+  où $\tilde{\bm{x}}_s \in \R^p$ est le vecteur de $p$ caractéristiques standardisées à la date $s$. La cible associée est $y_t \in \{0, 1\}$ (direction) ou $y_t \in \R^+$ (volatilité).
+\end{description}
+
+Le choix de $w$ est un hyperparamètre du modèle. Une fenêtre trop courte ne capture pas les dépendances temporelles de moyen terme, tandis qu'une fenêtre trop longue augmente le coût computationnel et peut introduire du bruit. Nous testons $w \in \{10, 21, 42, 63\}$ (correspondant à environ 2 semaines, 1 mois, 2 mois et 3 mois de trading).
+
+% ----------------------------------------------------------------------------
+\subsection{Découpage temporel train/validation/test}
+\label{subsec:split}
+
+Le découpage des données pour la validation des modèles de séries temporelles doit impérativement respecter l'ordre chronologique, contrairement à la validation croisée classique (\textit{$k$-fold cross-validation}) qui mélange aléatoirement les observations.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 5.11 (Split temporel).]
+  Soit $T$ le nombre total d'observations après prétraitement. Le découpage est :
+  \begin{align}
+    \mathcal{D}_{\text{train}} &= \{(\bm{X}_t, y_t) : t \in [1,\; T_1]\} & &\text{avec } T_1 = \lfloor 0{,}70 \times T \rfloor \label{eq:split_train} \\
+    \mathcal{D}_{\text{val}} &= \{(\bm{X}_t, y_t) : t \in [T_1+1,\; T_2]\} & &\text{avec } T_2 = \lfloor 0{,}85 \times T \rfloor \label{eq:split_val} \\
+    \mathcal{D}_{\text{test}} &= \{(\bm{X}_t, y_t) : t \in [T_2+1,\; T]\} \label{eq:split_test}
+  \end{align}
+  où $\lfloor \cdot \rfloor$ est la fonction partie entière.
+\end{description}
+
+Avec environ $T \approx 2\,700$ observations (après suppression des NaN initiaux), cela correspond à :
+\begin{itemize}
+  \item \textbf{Entraînement} : $\sim$1\,890 observations ($\sim$2015--2021), pour l'estimation des paramètres ;
+  \item \textbf{Validation} : $\sim$405 observations ($\sim$2022--2023), pour le réglage des hyperparamètres et l'arrêt précoce (\textit{early stopping}) ;
+  \item \textbf{Test} : $\sim$405 observations ($\sim$2024--2026), pour l'évaluation finale non biaisée.
+\end{itemize}
+
+\textbf{Justification du ratio 70/15/15} : ce ratio est un standard en apprentissage automatique appliqué aux séries temporelles financières. La proportion d'entraînement (70\%) est suffisamment grande pour que les modèles apprennent les régularités statistiques, tandis que les ensembles de validation et de test (15\% chacun) couvrent chacun environ 1,5 ans de données, ce qui est suffisant pour évaluer la robustesse des modèles à travers différentes conditions de marché.
+
+\paragraph{Validation croisée temporelle (\textit{Time Series Cross-Validation}).}
+En complément du split fixe, nous utilisons une validation croisée à fenêtre glissante (\textit{expanding window cross-validation}) pour l'optimisation des hyperparamètres. À chaque itération $i \in \{1, \ldots, K\}$, l'ensemble d'entraînement s'étend de la date 1 à $T_1^{(i)}$ et l'ensemble de validation de $T_1^{(i)}+1$ à $T_2^{(i)}$, avec $T_1^{(i)} < T_1^{(i+1)}$ :
+\begin{equation}
+  \text{Fold } i : \quad \mathcal{D}_{\text{train}}^{(i)} = [1, T_1^{(i)}], \quad \mathcal{D}_{\text{val}}^{(i)} = [T_1^{(i)}+1, T_1^{(i)} + \Delta]
+  \label{eq:ts_cv}
+\end{equation}
+où $\Delta$ est la taille fixe de chaque fenêtre de validation. Cette procédure garantit que l'entraînement utilise toujours des données antérieures à la validation, préservant ainsi la structure temporelle.
+
+\newpage
+\section{Modélisation}
+\label{sec:modelisation}
+
+Cette section présente de manière formelle et complète chaque modèle implémenté dans ce projet. Pour chaque modèle, nous décrivons : (a) l'intuition économique ou statistique, (b) la formulation mathématique, (c) les hypothèses, (d) les hyperparamètres et leur interprétation, (e) la procédure d'entraînement et de validation, et (f) les avantages et limites. Les modèles sont organisés en deux groupes selon la tâche : la prédiction de la direction du prix (classification) et la prédiction de la volatilité (régression).
+
+% ============================================================================
+\subsection{Modèles de prédiction de la direction du prix}
+\label{subsec:models_direction}
+
+La tâche de prédiction de la direction consiste à estimer la probabilité que le prix de clôture augmente le jour suivant. Formellement, il s'agit de construire un classifieur $g : \R^p \to [0, 1]$ tel que $\hat{y}_t = g(\bm{x}_t; \bm{\theta})$ approxime $\Prob(y_t^{(\text{dir})} = 1 \mid \bm{x}_t)$, où $y_t^{(\text{dir})}$ est la variable cible binaire définie en Équation~\ref{eq:target_direction}.
+
+% ----------------------------------------------------------------------------
+\subsubsection{XGBoost --- eXtreme Gradient Boosting}
+\label{subsec:model_xgboost}
+
+\paragraph{Intuition.}
+XGBoost est un algorithme d'apprentissage par ensemble (\textit{ensemble learning}) qui construit séquentiellement des arbres de décision, chaque nouvel arbre étant entraîné pour corriger les erreurs résiduelles du modèle agrégé précédent. L'idée économique est que différentes configurations de marché (combinaisons de niveaux de RSI, de volatilité, de tendance) peuvent être capturées par les partitions hiérarchiques des arbres de décision.
+
+\paragraph{Formulation mathématique.}
+Le modèle XGBoost pour la classification produit un score $\hat{y}_t \in \R$ qui est ensuite transformé en probabilité par la fonction sigmoïde. Le score est la somme des prédictions de $B \in \N^*$ arbres de décision :
+\begin{equation}
+  \hat{y}_t = \sigma\!\left(\sum_{b=1}^{B} f_b(\bm{x}_t)\right), \qquad \sigma(z) = \frac{1}{1 + e^{-z}}
+  \label{eq:xgb_pred}
+\end{equation}
+où $f_b : \R^p \to \R$ est la fonction de prédiction du $b$-ième arbre et $\sigma : \R \to (0, 1)$ est la \textbf{fonction sigmoïde} (ou \textit{fonction logistique}), une fonction croissante qui transforme un score réel en probabilité.
+
+Chaque arbre $f_b$ est ajouté de manière \textit{gloutonne} (\textit{greedy}) en minimisant l'objectif régularisé suivant :
+\begin{equation}
+  \mathcal{L}^{(b)} = \sum_{i=1}^{n} \ell\!\left(y_i,\; \hat{y}_i^{(b-1)} + f_b(\bm{x}_i)\right) + \Omega(f_b)
+  \label{eq:xgb_objective}
+\end{equation}
+où $\hat{y}_i^{(b-1)}$ est la prédiction agrégée des $b-1$ premiers arbres, $\ell$ est la \textbf{fonction de perte logistique} (\textit{log-loss} ou \textit{binary cross-entropy}) :
+\begin{equation}
+  \ell(y, \hat{y}) = -\left[y \ln(\hat{y}) + (1-y)\ln(1-\hat{y})\right]
+  \label{eq:log_loss}
+\end{equation}
+et $\Omega(f_b)$ est un terme de \textbf{régularisation} qui pénalise la complexité de l'arbre :
+\begin{equation}
+  \Omega(f_b) = \gamma \, J_b + \frac{1}{2}\lambda \sum_{j=1}^{J_b} w_{b,j}^2 + \alpha \sum_{j=1}^{J_b} |w_{b,j}|
+  \label{eq:xgb_regularisation}
+\end{equation}
+où $J_b \in \N^*$ est le nombre de feuilles de l'arbre $b$, $w_{b,j} \in \R$ est le poids (score) de la feuille $j$, $\gamma \geq 0$ est le coût de complexité par feuille, $\lambda \geq 0$ est le coefficient de régularisation $L_2$ et $\alpha \geq 0$ est le coefficient de régularisation $L_1$.
+
+L'optimisation utilise une approximation de Taylor au second ordre de la perte :
+\begin{equation}
+  \mathcal{L}^{(b)} \approx \sum_{i=1}^{n} \left[g_i \, f_b(\bm{x}_i) + \frac{1}{2} h_i \, f_b(\bm{x}_i)^2\right] + \Omega(f_b)
+  \label{eq:xgb_taylor}
+\end{equation}
+où $g_i = \partial \ell(y_i, \hat{y}_i^{(b-1)}) / \partial \hat{y}_i^{(b-1)}$ est le gradient et $h_i = \partial^2 \ell(y_i, \hat{y}_i^{(b-1)}) / \partial (\hat{y}_i^{(b-1)})^2$ est le hessien de la perte par rapport à la prédiction.
+
+\paragraph{Hypothèses.}
+XGBoost ne fait pas d'hypothèse de distribution sur les données. Il suppose implicitement que la relation entre les \textit{features} et la cible peut être approximée par une somme de fonctions en escalier (partitions de l'espace des \textit{features}).
+
+\paragraph{Hyperparamètres.}
+Les hyperparamètres sont optimisés par la bibliothèque Optuna \cite{akiba2019} sur le premier \textit{fold} de validation croisée temporelle. Le Tableau~\ref{tab:xgb_hyperparams} détaille chaque hyperparamètre.
+
+\begin{table}[H]
+  \centering
+  \caption{Hyperparamètres de XGBoost : définition, plage de recherche et interprétation.}
+  \label{tab:xgb_hyperparams}
+  \small
+  \begin{tabular}{@{}llp{6.5cm}@{}}
+    \toprule
+    \textbf{Hyperparamètre} & \textbf{Plage} & \textbf{Interprétation} \\
+    \midrule
+    \texttt{n\_estimators} ($B$) & $[100, 800]$ & Nombre d'arbres dans l'ensemble. Plus $B$ est grand, plus le modèle est expressif, mais le risque de surapprentissage augmente. \\
+    \texttt{max\_depth} & $[3, 10]$ & Profondeur maximale de chaque arbre. Contrôle la capacité d'interaction entre \textit{features}. \\
+    \texttt{learning\_rate} ($\eta$) & $[0{,}01;\; 0{,}3]$ & Facteur de rétrécissement (\textit{shrinkage}) appliqué à chaque arbre : $\hat{y}^{(b)} = \hat{y}^{(b-1)} + \eta \, f_b$. Réduit le surapprentissage. \\
+    \texttt{subsample} & $[0{,}5;\; 1{,}0]$ & Fraction des observations échantillonnées (sans remplacement) pour entraîner chaque arbre. \\
+    \texttt{colsample\_bytree} & $[0{,}5;\; 1{,}0]$ & Fraction des \textit{features} échantillonnées pour chaque arbre. \\
+    \texttt{reg\_alpha} ($\alpha$) & $[10^{-8};\; 10]$ & Régularisation $L_1$ (lasso) sur les poids des feuilles. \\
+    \texttt{reg\_lambda} ($\lambda$) & $[10^{-8};\; 10]$ & Régularisation $L_2$ (ridge) sur les poids des feuilles. \\
+    \texttt{min\_child\_weight} & $[1, 10]$ & Somme minimale des $h_i$ dans une feuille pour autoriser une nouvelle partition. \\
+    \texttt{scale\_pos\_weight} & $n^- / n^+$ & Rapport du nombre d'exemples négatifs $n^-$ sur le nombre d'exemples positifs $n^+$, pour corriger le déséquilibre des classes. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Procédure d'entraînement.}
+\begin{enumerate}
+  \item \textbf{Optimisation des hyperparamètres} : Optuna réalise $N_{\text{trials}} = 50$ essais sur le premier fold de validation croisée temporelle (walk-forward), en maximisant l'AUC-ROC sur le fold de test.
+  \item \textbf{Évaluation walk-forward} : les meilleurs hyperparamètres sont ensuite utilisés pour entraîner et évaluer le modèle sur chacun des $K$ folds de la validation walk-forward (fenêtre d'entraînement de 3 ans, fenêtre de test de 6 mois, décalage de 6 mois entre chaque fold).
+\end{enumerate}
+
+\paragraph{Avantages et limites.}
+\textit{Avantages} : gestion native des valeurs manquantes, régularisation intégrée, importance des variables (\textit{feature importance}) interprétable, temps d'entraînement rapide. \textit{Limites} : ne capture pas directement les dépendances temporelles séquentielles (chaque observation est traitée indépendamment), sensible au choix des hyperparamètres.
+
+% ----------------------------------------------------------------------------
+\subsubsection{LightGBM --- Light Gradient Boosting Machine}
+\label{subsec:model_lightgbm}
+
+\paragraph{Intuition.}
+LightGBM est une variante optimisée du \textit{gradient boosting} qui utilise deux techniques clés pour accélérer l'entraînement : le \textit{Gradient-based One-Side Sampling} (GOSS), qui sous-échantillonne les observations ayant de petits gradients, et l'\textit{Exclusive Feature Bundling} (EFB), qui fusionne les \textit{features} mutuellement exclusives.
+
+\paragraph{Formulation mathématique.}
+La structure de l'objectif est identique à celle de XGBoost (Équation~\ref{eq:xgb_objective}), mais LightGBM utilise une stratégie de croissance des arbres \textit{leaf-wise} (extension de la feuille qui réduit le plus la perte) au lieu de \textit{level-wise} (extension de toutes les feuilles d'un même niveau), ce qui permet des arbres plus profonds et asymétriques.
+
+\paragraph{Hyperparamètres.}
+Les hyperparamètres utilisés sont fixés (sans optimisation Optuna) :
+
+\begin{table}[H]
+  \centering
+  \caption{Hyperparamètres de LightGBM.}
+  \label{tab:lgbm_hyperparams}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Hyperparamètre} & \textbf{Valeur} & \textbf{Rôle} \\
+    \midrule
+    \texttt{n\_estimators} & 500 & Nombre d'arbres \\
+    \texttt{max\_depth} & 7 & Profondeur maximale \\
+    \texttt{learning\_rate} & 0,05 & Taux d'apprentissage \\
+    \texttt{subsample} & 0,8 & Échantillonnage des lignes \\
+    \texttt{colsample\_bytree} & 0,8 & Échantillonnage des colonnes \\
+    \texttt{scale\_pos\_weight} & $n^-/n^+$ & Correction du déséquilibre \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Procédure d'entraînement.}
+Identique à XGBoost : validation walk-forward avec fenêtre d'entraînement de 3 ans et fenêtre de test de 6 mois. L'\textit{early stopping} est contrôlé par la performance sur l'ensemble de validation.
+
+\paragraph{Avantages et limites.}
+\textit{Avantages} : significativement plus rapide que XGBoost pour les grands jeux de données, efficace en mémoire. \textit{Limites} : la croissance \textit{leaf-wise} peut causer du surapprentissage sur de petits jeux de données, mêmes limitations que XGBoost concernant les dépendances temporelles.
+
+% ----------------------------------------------------------------------------
+\subsubsection{LSTM avec attention --- Long Short-Term Memory}
+\label{subsec:model_lstm_dir}
+
+\paragraph{Intuition.}
+Contrairement aux modèles tabulaires (XGBoost, LightGBM) qui traitent chaque observation indépendamment, le LSTM est conçu pour apprendre des dépendances séquentielles. L'idée est que le comportement futur du prix dépend non seulement de l'état actuel du marché, mais de la \textit{trajectoire} récente des indicateurs. Le mécanisme d'attention permet au modèle de se focaliser sur les dates les plus informatives de la séquence.
+
+\paragraph{Formulation mathématique du LSTM.}
+Soit $\bm{x}_t \in \R^p$ le vecteur d'entrée à la date $t$. Le LSTM maintient un état caché $\bm{h}_t \in \R^{d_h}$ et un état cellulaire $\bm{c}_t \in \R^{d_h}$, mis à jour par les équations suivantes :
+
+\begin{align}
+  \bm{f}_t &= \sigma(\bm{W}_f \bm{x}_t + \bm{U}_f \bm{h}_{t-1} + \bm{b}_f) & &\text{(porte d'oubli, \textit{forget gate})} \label{eq:lstm_forget} \\
+  \bm{i}_t &= \sigma(\bm{W}_i \bm{x}_t + \bm{U}_i \bm{h}_{t-1} + \bm{b}_i) & &\text{(porte d'entrée, \textit{input gate})} \label{eq:lstm_input} \\
+  \tilde{\bm{c}}_t &= \tanh(\bm{W}_c \bm{x}_t + \bm{U}_c \bm{h}_{t-1} + \bm{b}_c) & &\text{(candidat cellulaire)} \label{eq:lstm_candidate} \\
+  \bm{c}_t &= \bm{f}_t \odot \bm{c}_{t-1} + \bm{i}_t \odot \tilde{\bm{c}}_t & &\text{(mise à jour de l'état cellulaire)} \label{eq:lstm_cell} \\
+  \bm{o}_t &= \sigma(\bm{W}_o \bm{x}_t + \bm{U}_o \bm{h}_{t-1} + \bm{b}_o) & &\text{(porte de sortie, \textit{output gate})} \label{eq:lstm_output} \\
+  \bm{h}_t &= \bm{o}_t \odot \tanh(\bm{c}_t) & &\text{(état caché)} \label{eq:lstm_hidden}
+\end{align}
+où :
+\begin{itemize}
+  \item $\sigma(z) = 1/(1+e^{-z})$ est la fonction sigmoïde, appliquée élément par élément, qui produit des valeurs dans $(0, 1)$ ;
+  \item $\tanh(z) = (e^z - e^{-z})/(e^z + e^{-z})$ est la tangente hyperbolique, qui produit des valeurs dans $(-1, 1)$ ;
+  \item $\odot$ désigne le produit de Hadamard (produit élément par élément) ;
+  \item $\bm{W}_f, \bm{W}_i, \bm{W}_c, \bm{W}_o \in \R^{d_h \times p}$ sont les matrices de poids pour l'entrée ;
+  \item $\bm{U}_f, \bm{U}_i, \bm{U}_c, \bm{U}_o \in \R^{d_h \times d_h}$ sont les matrices de poids pour l'état caché récurrent ;
+  \item $\bm{b}_f, \bm{b}_i, \bm{b}_c, \bm{b}_o \in \R^{d_h}$ sont les vecteurs de biais.
+\end{itemize}
+
+L'ensemble des paramètres entraînables d'une couche LSTM est donc $\bm{\theta}_{\text{LSTM}} = \{\bm{W}_*, \bm{U}_*, \bm{b}_*\}$, avec un total de $4 \times (d_h \times p + d_h \times d_h + d_h) = 4 d_h(p + d_h + 1)$ paramètres scalaires par couche.
+
+\paragraph{Mécanisme d'attention additive.}
+Après le passage de la séquence complète $(\bm{x}_{t-w+1}, \ldots, \bm{x}_t)$ à travers le LSTM, on obtient les états cachés $(\bm{h}_{t-w+1}, \ldots, \bm{h}_t)$. Le mécanisme d'attention calcule un vecteur de contexte $\bm{c}_{\text{attn}} \in \R^{d_h}$ comme moyenne pondérée de ces états :
+\begin{align}
+  e_s &= \bm{v}^\top \bm{h}_s \in \R, \qquad s \in \{t-w+1, \ldots, t\} \label{eq:attn_score} \\
+  \alpha_s &= \frac{\exp(e_s)}{\sum_{s'=t-w+1}^{t} \exp(e_{s'})} \in (0, 1) \label{eq:attn_weights} \\
+  \bm{c}_{\text{attn}} &= \sum_{s=t-w+1}^{t} \alpha_s \, \bm{h}_s \in \R^{d_h} \label{eq:attn_context}
+\end{align}
+où $\bm{v} \in \R^{d_h}$ est un vecteur de poids appris et $\alpha_s$ est le poids d'attention de la date $s$, obtenu par la fonction \textbf{softmax} qui normalise les scores en une distribution de probabilité sur les dates de la séquence.
+
+\paragraph{Architecture complète.}
+L'architecture du réseau est :
+\begin{equation}
+  \bm{X}_t \in \R^{w \times p} \xrightarrow{\text{LSTM 2 couches}} (\bm{h}_{t-w+1}, \ldots, \bm{h}_t) \xrightarrow{\text{Attention}} \bm{c}_{\text{attn}} \xrightarrow{\text{Dense(64)+ReLU}} \xrightarrow{\text{Dropout}(0{,}3)} \xrightarrow{\text{Dense(1)+Sigmoid}} \hat{y}_t \in (0, 1)
+  \label{eq:lstm_architecture}
+\end{equation}
+où la fonction d'activation \textbf{ReLU} (\textit{Rectified Linear Unit}) est définie par $\text{ReLU}(z) = \max(0, z)$, et le \textbf{Dropout} avec probabilité $p_{\text{drop}} = 0{,}3$ désactive aléatoirement 30\% des neurones pendant l'entraînement pour régulariser le modèle (chaque neurone est mis à zéro avec probabilité $p_{\text{drop}}$ et multiplié par $1/(1-p_{\text{drop}})$ sinon).
+
+\paragraph{Hyperparamètres.}
+
+\begin{table}[H]
+  \centering
+  \caption{Hyperparamètres du LSTM avec attention pour la prédiction de direction.}
+  \label{tab:lstm_dir_hyperparams}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Hyperparamètre} & \textbf{Valeur} & \textbf{Rôle} \\
+    \midrule
+    \texttt{seq\_len} ($w$) & 30 & Longueur de la séquence d'entrée (jours) \\
+    \texttt{hidden\_size} ($d_h$) & 128 & Dimension de l'espace caché du LSTM \\
+    \texttt{num\_layers} & 2 & Nombre de couches LSTM empilées \\
+    \texttt{dropout} (LSTM) & 0,2 & Dropout entre les couches LSTM \\
+    \texttt{dropout} (Dense) & 0,3 & Dropout avant la couche de sortie \\
+    \texttt{batch\_size} & 64 & Taille du mini-batch \\
+    \texttt{lr} & $10^{-3}$ & Taux d'apprentissage initial (Adam) \\
+    \texttt{epochs} & 100 & Nombre maximal d'époques \\
+    \texttt{patience} & 10 & Patience pour l'\textit{early stopping} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Procédure d'entraînement.}
+\begin{enumerate}
+  \item \textbf{Standardisation} : les \textit{features} sont standardisées (Z-score) avec les statistiques de l'ensemble d'entraînement (cf.\ Équation~\ref{eq:standardisation}).
+  \item \textbf{Construction des séquences} : les données sont transformées en séquences de longueur $w = 30$ (cf.\ Équation~\ref{eq:sequence}).
+  \item \textbf{Optimisation} : l'algorithme \textbf{Adam} (\textit{Adaptive Moment Estimation}) \cite{kingma2015} est utilisé pour minimiser la perte BCE (\textit{Binary Cross-Entropy}, Équation~\ref{eq:log_loss}). Adam maintient des estimations adaptatives du premier moment (moyenne) et du second moment (variance non centrée) des gradients :
+  \begin{align}
+    \bm{m}_k &= \beta_1 \bm{m}_{k-1} + (1 - \beta_1) \bm{g}_k \label{eq:adam_m} \\
+    \bm{v}_k &= \beta_2 \bm{v}_{k-1} + (1 - \beta_2) \bm{g}_k^2 \label{eq:adam_v} \\
+    \bm{\theta}_{k+1} &= \bm{\theta}_k - \frac{\eta}{\sqrt{\hat{\bm{v}}_k} + \epsilon} \hat{\bm{m}}_k \label{eq:adam_update}
+  \end{align}
+  où $\bm{g}_k$ est le gradient, $\hat{\bm{m}}_k = \bm{m}_k/(1-\beta_1^k)$ et $\hat{\bm{v}}_k = \bm{v}_k/(1-\beta_2^k)$ sont les estimations corrigées du biais, $\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$ et $\epsilon = 10^{-8}$.
+  \item \textbf{Early stopping} : l'entraînement est arrêté si l'AUC-ROC sur le \textit{fold} de validation ne s'améliore pas pendant 10 époques consécutives. Le modèle retenu est celui de l'époque ayant produit le meilleur AUC-ROC.
+  \item \textbf{Scheduler} : le taux d'apprentissage est réduit par un facteur 0,5 si l'AUC-ROC ne s'améliore pas pendant 5 époques (\textit{ReduceLROnPlateau}).
+\end{enumerate}
+
+\paragraph{Avantages et limites.}
+\textit{Avantages} : capture les dépendances temporelles séquentielles, le mécanisme d'attention fournit une interprétabilité temporelle (quelles dates influencent la prédiction), capacité à modéliser des relations non linéaires complexes. \textit{Limites} : temps d'entraînement plus long, sensibilité à l'initialisation des poids, risque de surapprentissage sur des données financières bruitées, difficulté de parallélisation (traitement séquentiel).
+
+% ============================================================================
+\subsection{Modèles de prédiction de la volatilité}
+\label{subsec:models_volatilite}
+
+La tâche de prédiction de la volatilité consiste à estimer la volatilité réalisée future $y_t^{(\text{vol})} = \sigma_{t+21}^{(\text{RV})} \geq 0$. Il s'agit d'un problème de régression.
+
+% ----------------------------------------------------------------------------
+\subsubsection{GARCH(1,1) --- Generalized Autoregressive Conditional Heteroskedasticity}
+\label{subsec:model_garch}
+
+\paragraph{Intuition.}
+Le modèle GARCH capture le phénomène de \textit{volatility clustering} en modélisant la variance conditionnelle $\sigma_t^2$ comme une fonction de la variance passée et des chocs passés. L'idée économique est que la volatilité est \textit{persistante} : une journée de forte volatilité augmente la probabilité que la journée suivante soit également volatile.
+
+\paragraph{Formulation mathématique.}
+Le modèle GARCH$(1,1)$ spécifie que le rendement logarithmique $r_t$ suit :
+\begin{align}
+  r_t &= \mu + \varepsilon_t, \qquad \varepsilon_t = \sigma_t \, z_t, \qquad z_t \overset{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1) \label{eq:garch_mean} \\
+  \sigma_t^2 &= \omega + \alpha_1 \varepsilon_{t-1}^2 + \beta_1 \sigma_{t-1}^2 \label{eq:garch_var}
+\end{align}
+où :
+\begin{itemize}
+  \item $\mu \in \R$ est la moyenne conditionnelle (rendement espéré) ;
+  \item $\varepsilon_t \in \R$ est l'innovation (choc) à la date $t$ ;
+  \item $\sigma_t^2 > 0$ est la \textbf{variance conditionnelle} à la date $t$, c'est-à-dire $\Var(r_t \mid \mathcal{F}_{t-1})$ ;
+  \item $z_t$ est un bruit blanc gaussien standardisé ;
+  \item $\omega > 0$ est le terme constant, interprété comme le niveau de variance de long terme non conditionnel ;
+  \item $\alpha_1 \geq 0$ est le coefficient ARCH, qui mesure la réaction de la volatilité aux chocs récents ;
+  \item $\beta_1 \geq 0$ est le coefficient GARCH, qui mesure la persistance de la volatilité.
+\end{itemize}
+
+\paragraph{Hypothèses.}
+\begin{enumerate}[label=(\roman*)]
+  \item Les innovations standardisées $z_t$ sont i.i.d.\ avec $\E[z_t] = 0$ et $\Var(z_t) = 1$ ;
+  \item \textbf{Condition de stationnarité} : $\alpha_1 + \beta_1 < 1$, ce qui garantit l'existence d'une variance non conditionnelle finie $\sigma^2 = \omega / (1 - \alpha_1 - \beta_1)$ ;
+  \item \textbf{Condition de positivité} : $\omega > 0$, $\alpha_1 \geq 0$, $\beta_1 \geq 0$.
+\end{enumerate}
+
+La \textbf{demi-vie de la volatilité} (\textit{volatility half-life}), c'est-à-dire le temps nécessaire pour que l'effet d'un choc sur la variance soit réduit de moitié, est :
+\begin{equation}
+  t_{1/2} = \frac{\ln(2)}{-\ln(\alpha_1 + \beta_1)} \quad \text{(en nombre de périodes)}
+  \label{eq:garch_halflife}
+\end{equation}
+
+\paragraph{Estimation.}
+Les paramètres $(\mu, \omega, \alpha_1, \beta_1)$ sont estimés par maximum de vraisemblance (\textit{Maximum Likelihood Estimation}, MLE). La log-vraisemblance pour une distribution normale est :
+\begin{equation}
+  \ln L(\bm{\theta}) = -\frac{T}{2}\ln(2\pi) - \frac{1}{2}\sum_{t=1}^{T}\left[\ln(\sigma_t^2) + \frac{\varepsilon_t^2}{\sigma_t^2}\right]
+  \label{eq:garch_loglik}
+\end{equation}
+
+\paragraph{Avantages et limites.}
+\textit{Avantages} : fondement théorique solide, interprétabilité des paramètres, parcimonie (4 paramètres). \textit{Limites} : suppose une réponse symétrique aux chocs positifs et négatifs (pas d'effet de levier), distribution gaussienne des innovations (queues trop fines).
+
+% ----------------------------------------------------------------------------
+\subsubsection{GJR-GARCH(1,1,1) --- Glosten-Jagannathan-Runkle GARCH}
+\label{subsec:model_gjr_garch}
+
+\paragraph{Intuition.}
+Le GJR-GARCH étend le GARCH standard en introduisant un terme asymétrique qui capture l'effet de levier : les rendements négatifs (baisses de prix) augmentent davantage la volatilité que les rendements positifs de même amplitude.
+
+\paragraph{Formulation mathématique.}
+L'équation de variance devient :
+\begin{equation}
+  \sigma_t^2 = \omega + \alpha_1 \varepsilon_{t-1}^2 + \gamma_1 \varepsilon_{t-1}^2 \indicator\{\varepsilon_{t-1} < 0\} + \beta_1 \sigma_{t-1}^2
+  \label{eq:gjr_garch}
+\end{equation}
+où $\gamma_1 \geq 0$ est le coefficient de \textbf{levier} (\textit{leverage}). Lorsque $\varepsilon_{t-1} < 0$ (choc négatif), l'impact total sur la variance est $(\alpha_1 + \gamma_1)\varepsilon_{t-1}^2$, contre $\alpha_1 \varepsilon_{t-1}^2$ pour un choc positif. La condition de stationnarité devient $\alpha_1 + \gamma_1/2 + \beta_1 < 1$.
+
+\paragraph{Avantages et limites.}
+\textit{Avantages} : capture l'effet de levier empiriquement documenté, reste parcimonieux (5 paramètres). \textit{Limites} : la spécification asymétrique peut être insuffisante pour capturer des formes plus complexes de dépendance non linéaire.
+
+% ----------------------------------------------------------------------------
+\subsubsection{HAR-RV --- Heterogeneous Autoregressive Realized Volatility}
+\label{subsec:model_har}
+
+\paragraph{Intuition.}
+Le modèle HAR-RV, proposé par Corsi \cite{corsi2009}, repose sur l'hypothèse de marché hétérogène (\textit{Heterogeneous Market Hypothesis}) : différents types d'agents (traders journaliers, gestionnaires hebdomadaires, investisseurs mensuels) opèrent à différentes fréquences temporelles, ce qui crée des composantes de volatilité à différentes échelles.
+
+\paragraph{Formulation mathématique.}
+Le modèle HAR-RV prédit la volatilité réalisée future comme une combinaison linéaire de la volatilité réalisée à trois échelles :
+\begin{equation}
+  \text{RV}_{t+1}^{(21)} = \beta_0 + \beta_d \, \text{RV}_t^{(1)} + \beta_w \, \text{RV}_t^{(5)} + \beta_m \, \text{RV}_t^{(21)} + \varepsilon_t
+  \label{eq:har_rv}
+\end{equation}
+où :
+\begin{itemize}
+  \item $\text{RV}_t^{(1)} = \sigma_t^{(\text{RV})}$ est la volatilité réalisée journalière (composante à haute fréquence) ;
+  \item $\text{RV}_t^{(5)} = \frac{1}{5}\sum_{j=0}^{4} \sigma_{t-j}^{(\text{RV})}$ est la moyenne de la volatilité réalisée sur 5 jours (composante hebdomadaire) ;
+  \item $\text{RV}_t^{(21)} = \frac{1}{21}\sum_{j=0}^{20} \sigma_{t-j}^{(\text{RV})}$ est la moyenne sur 21 jours (composante mensuelle) ;
+  \item $\beta_0 \in \R$ est l'intercepte, $\beta_d, \beta_w, \beta_m \in \R$ sont les coefficients des composantes ;
+  \item $\varepsilon_t$ est le terme d'erreur.
+\end{itemize}
+
+\paragraph{Estimation.}
+Les coefficients sont estimés par les moindres carrés ordinaires (MCO / OLS) :
+\begin{equation}
+  \hat{\bm{\beta}} = (\bm{X}^\top \bm{X})^{-1} \bm{X}^\top \bm{y}
+  \label{eq:ols}
+\end{equation}
+où $\bm{X} \in \R^{n \times 4}$ est la matrice de design (avec colonne de constante) et $\bm{y} \in \R^n$ le vecteur de volatilité future.
+
+\paragraph{Avantages et limites.}
+\textit{Avantages} : modèle linéaire simple et interprétable, chaque coefficient révèle l'importance relative des composantes temporelles, estimation rapide par OLS. \textit{Limites} : ne peut capturer les non-linéarités, suppose une relation stationnaire entre les composantes.
+
+% ----------------------------------------------------------------------------
+\subsubsection{LSTM pour la volatilité}
+\label{subsec:model_lstm_vol}
+
+\paragraph{Intuition.}
+Le LSTM pour la volatilité utilise la même architecture récurrente que pour la direction, mais adapté au problème de régression. L'idée est que le LSTM peut capturer des relations non linéaires et des changements de régime dans la dynamique de la volatilité que les modèles linéaires (HAR-RV) ou paramétriques (GARCH) ne peuvent pas modéliser.
+
+\paragraph{Architecture.}
+\begin{equation}
+  \bm{X}_t \in \R^{w \times p} \xrightarrow{\text{LSTM 2 couches}} \bm{h}_t \xrightarrow{\text{Dense(32)+ReLU}} \xrightarrow{\text{Dropout}(0{,}2)} \xrightarrow{\text{Dense(1)}} \hat{y}_t \in \R
+  \label{eq:lstm_vol_architecture}
+\end{equation}
+Contrairement au modèle de direction, cette architecture utilise uniquement le dernier état caché $\bm{h}_t$ (sans mécanisme d'attention) et n'applique pas de sigmoïde en sortie (la sortie est un réel positif, non borné).
+
+\paragraph{Hyperparamètres.}
+
+\begin{table}[H]
+  \centering
+  \caption{Hyperparamètres du LSTM pour la prédiction de la volatilité.}
+  \label{tab:lstm_vol_hyperparams}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Hyperparamètre} & \textbf{Valeur} & \textbf{Rôle} \\
+    \midrule
+    \texttt{seq\_len} ($w$) & 30 & Longueur de la séquence \\
+    \texttt{hidden\_size} ($d_h$) & 64 & Dimension de l'espace caché \\
+    \texttt{num\_layers} & 2 & Couches LSTM empilées \\
+    \texttt{dropout} & 0,2 & Régularisation \\
+    \texttt{batch\_size} & 64 & Taille du mini-batch \\
+    \texttt{lr} & $10^{-3}$ & Taux d'apprentissage (Adam) \\
+    \texttt{epochs} & 100 & Époques maximales \\
+    \texttt{patience} & 10 & \textit{Early stopping} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Fonction de perte.}
+La perte MSE (\textit{Mean Squared Error}) est utilisée pour l'entraînement :
+\begin{equation}
+  \mathcal{L}_{\text{MSE}} = \frac{1}{n}\sum_{i=1}^{n} \left(y_i - \hat{y}_i\right)^2
+  \label{eq:mse_loss}
+\end{equation}
+Cette perte pénalise de manière quadratique les erreurs, accordant un poids disproportionné aux erreurs de grande amplitude, ce qui est souhaitable en prédiction de volatilité où les sous-estimations de la volatilité en période de crise peuvent avoir des conséquences financières graves.
+
+\paragraph{Procédure d'entraînement.}
+Identique au LSTM de direction (Section~\ref{subsec:model_lstm_dir}), avec la même validation walk-forward, mais en minimisant la MSE et en utilisant la perte de validation (au lieu de l'AUC-ROC) pour l'\textit{early stopping}.
+
+% ============================================================================
+\subsection{Validation walk-forward : procédure commune}
+\label{subsec:walk_forward}
+
+Tous les modèles sont évalués selon une procédure de \textbf{validation walk-forward} (\textit{walk-forward validation}) qui simule les conditions réelles d'utilisation d'un modèle de prédiction financière.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 6.1 (Walk-forward validation).]
+  Soit $T_{\text{train}} = 3$ ans la taille de la fenêtre d'entraînement et $T_{\text{test}} = 6$ mois la taille de la fenêtre de test. À chaque \textit{fold} $i \in \{0, 1, \ldots, K-1\}$ :
+  \begin{align}
+    \text{Train}^{(i)} &: \left[t_0 + i \cdot T_{\text{test}},\;\; t_0 + i \cdot T_{\text{test}} + T_{\text{train}}\right) \label{eq:wf_train} \\
+    \text{Test}^{(i)} &: \left[t_0 + i \cdot T_{\text{test}} + T_{\text{train}},\;\; t_0 + i \cdot T_{\text{test}} + T_{\text{train}} + T_{\text{test}}\right) \label{eq:wf_test}
+  \end{align}
+  où $t_0$ est la date de début de la série. À chaque fold, la fenêtre d'entraînement avance de $T_{\text{test}}$, ce qui garantit que :
+  \begin{itemize}
+    \item le modèle n'utilise jamais de données futures pour l'entraînement (pas de \textit{look-ahead bias}) ;
+    \item le modèle est évalué sur des données consécutives et non chevauchantes ;
+    \item la robustesse du modèle est testée à travers différentes conditions de marché.
+  \end{itemize}
+\end{description}
+
+Le processus s'arrête lorsque la fin de la fenêtre de test dépasse la dernière date disponible ou lorsqu'il n'y a pas suffisamment de données (minimum 100 observations d'entraînement et 20 de test).
+
+\begin{table}[H]
+  \centering
+  \caption{Résumé des modèles implémentés, de leur type et de leur famille.}
+  \label{tab:resume_modeles}
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    \textbf{Modèle} & \textbf{Tâche} & \textbf{Famille} & \textbf{Type} & \textbf{Nb. paramètres} \\
+    \midrule
+    XGBoost & Direction & Ensemble (ML) & Non paramétrique & Variable ($\sim 10^3$--$10^4$) \\
+    LightGBM & Direction & Ensemble (ML) & Non paramétrique & Variable ($\sim 10^3$--$10^4$) \\
+    LSTM + Attention & Direction & Deep Learning & Paramétrique & $\sim 4 \times 128(66+128+1) + \ldots$ \\
+    GARCH(1,1) & Volatilité & Économétrique & Paramétrique & 4 \\
+    GJR-GARCH(1,1,1) & Volatilité & Économétrique & Paramétrique & 5 \\
+    HAR-RV & Volatilité & Régression & Paramétrique & 4 \\
+    LSTM & Volatilité & Deep Learning & Paramétrique & $\sim 4 \times 64(p+64+1) + \ldots$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\newpage
+\section{Évaluation et comparaison des modèles}
+\label{sec:evaluation}
+
+Cette section définit rigoureusement toutes les métriques d'évaluation utilisées, présente les résultats comparatifs des modèles sous forme de tableaux et applique un test statistique formel pour déterminer si les différences de performance sont significatives.
+
+% ----------------------------------------------------------------------------
+\subsection{Métriques pour la prédiction de la direction (classification)}
+\label{subsec:metriques_direction}
+
+Soit $\{(y_i, \hat{p}_i)\}_{i=1}^{n}$ l'ensemble de $n$ paires (cible binaire, probabilité prédite) sur un \textit{fold} de test, et $\hat{y}_i = \indicator\{\hat{p}_i \geq 0{,}5\}$ la prédiction binaire obtenue par seuillage à 0,5.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 7.1 (Accuracy --- Précision globale).]
+  L'\textbf{accuracy} mesure la proportion de prédictions correctes :
+  \begin{equation}
+    \text{Accuracy} = \frac{1}{n}\sum_{i=1}^{n} \indicator\{y_i = \hat{y}_i\} = \frac{TP + TN}{TP + TN + FP + FN} \in [0, 1]
+    \label{eq:accuracy}
+  \end{equation}
+  où $TP$ (\textit{True Positives}) est le nombre de hausses correctement prédites, $TN$ (\textit{True Negatives}) le nombre de baisses correctement prédites, $FP$ (\textit{False Positives}) le nombre de baisses prédites à tort comme hausses, et $FN$ (\textit{False Negatives}) le nombre de hausses prédites à tort comme baisses.
+
+  \textit{Interprétation} : une accuracy de 0,55 signifie que le modèle prédit correctement la direction du prix 55\% du temps. Pour un problème financier, même une accuracy légèrement supérieure à 50\% peut être exploitable si elle est statistiquement significative et stable.
+
+  \textit{Limites} : l'accuracy est insensible au déséquilibre des classes. Si les hausses représentent 52\% des données, un classifieur trivial prédisant toujours ``hausse'' atteindrait 52\% d'accuracy.
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 7.2 (F1-Score).]
+  Le \textbf{F1-Score} est la moyenne harmonique de la précision (\textit{precision}) et du rappel (\textit{recall}) :
+  \begin{equation}
+    F_1 = 2 \cdot \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2\,TP}{2\,TP + FP + FN} \in [0, 1]
+    \label{eq:f1}
+  \end{equation}
+  où :
+  \begin{align}
+    \text{Precision} &= \frac{TP}{TP + FP} \in [0, 1] \quad \text{(parmi les prédictions positives, quelle fraction est correcte)} \label{eq:precision} \\
+    \text{Recall} &= \frac{TP}{TP + FN} \in [0, 1] \quad \text{(parmi les positifs réels, quelle fraction est détectée)} \label{eq:recall}
+  \end{align}
+
+  \textit{Interprétation} : le F1-Score pénalise les modèles qui sacrifient la précision au profit du rappel (ou inversement). Il vaut 1 si et seulement si $FP = FN = 0$.
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 7.3 (AUC-ROC).]
+  L'\textbf{AUC-ROC} (\textit{Area Under the Receiver Operating Characteristic Curve}) mesure la capacité du modèle à discriminer entre les classes, indépendamment du seuil de classification. La courbe ROC trace le taux de vrais positifs (\textit{True Positive Rate}, TPR $= TP/(TP+FN)$) en fonction du taux de faux positifs (\textit{False Positive Rate}, FPR $= FP/(FP+TN)$) pour tous les seuils $\tau \in [0, 1]$ :
+  \begin{equation}
+    \text{AUC-ROC} = \int_0^1 \text{TPR}(\tau) \, d\text{FPR}(\tau) \in [0, 1]
+    \label{eq:auc_roc}
+  \end{equation}
+
+  \textit{Interprétation} : l'AUC-ROC est la probabilité qu'un exemple positif choisi au hasard ait un score prédit supérieur à un exemple négatif choisi au hasard. Une AUC de 0,5 correspond à un classifieur aléatoire, et une AUC de 1,0 à un classifieur parfait.
+
+  \textit{Avantage} : contrairement à l'accuracy, l'AUC-ROC est invariante au seuil de classification et au déséquilibre des classes, ce qui en fait la métrique privilégiée pour l'optimisation des hyperparamètres dans notre étude.
+\end{description}
+
+% ----------------------------------------------------------------------------
+\subsection{Métriques pour la prédiction de la volatilité (régression)}
+\label{subsec:metriques_volatilite}
+
+Soit $\{(y_i, \hat{y}_i)\}_{i=1}^{n}$ l'ensemble de $n$ paires (volatilité réalisée, volatilité prédite) sur un \textit{fold} de test.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 7.4 (MAE --- Mean Absolute Error).]
+  L'\textbf{erreur absolue moyenne} est :
+  \begin{equation}
+    \text{MAE} = \frac{1}{n}\sum_{i=1}^{n} |y_i - \hat{y}_i| \geq 0
+    \label{eq:mae}
+  \end{equation}
+  Le MAE est exprimé dans la même unité que la variable cible (volatilité annualisée, sans dimension). Il mesure l'amplitude moyenne des erreurs sans distinction entre surestimation et sous-estimation.
+
+  \textit{Interprétation} : un MAE de 0,05 signifie que la prédiction de volatilité est, en moyenne, décalée de 5 points de pourcentage par rapport à la valeur réalisée.
+
+  \textit{Avantage} : robuste aux valeurs extrêmes (comparé au RMSE). \textit{Limite} : ne pénalise pas davantage les grandes erreurs.
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 7.5 (RMSE --- Root Mean Squared Error).]
+  La \textbf{racine de l'erreur quadratique moyenne} est :
+  \begin{equation}
+    \text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2} \geq 0
+    \label{eq:rmse}
+  \end{equation}
+  Le RMSE est aussi exprimé dans la même unité que la cible.
+
+  \textit{Interprétation} : le RMSE pénalise de manière quadratique les grandes erreurs. Un RMSE significativement supérieur au MAE indique la présence de quelques erreurs de grande amplitude (\textit{outlier predictions}).
+
+  \textit{Propriété} : $\text{RMSE} \geq \text{MAE}$ toujours, avec égalité si et seulement si toutes les erreurs sont de même amplitude.
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 7.6 (MAPE --- Mean Absolute Percentage Error).]
+  L'\textbf{erreur absolue moyenne en pourcentage} est :
+  \begin{equation}
+    \text{MAPE} = \frac{100}{n}\sum_{i=1}^{n} \left|\frac{y_i - \hat{y}_i}{y_i}\right| \geq 0 \quad (\text{en \%})
+    \label{eq:mape}
+  \end{equation}
+  pour $y_i \neq 0$.
+
+  \textit{Interprétation} : un MAPE de 15\% signifie que l'erreur relative moyenne est de 15\%.
+
+  \textit{Limites} : le MAPE est indéfini lorsque $y_i = 0$, asymétrique (pénalise plus les sous-estimations que les surestimations), et peut être fortement influencé par les observations à faible $y_i$.
+\end{description}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 7.7 (QLIKE --- Quasi-Likelihood Loss).]
+  La \textbf{perte quasi-vraisemblance} est une métrique spécifiquement adaptée à l'évaluation des prédictions de volatilité \cite{patton2011} :
+  \begin{equation}
+    \text{QLIKE} = \frac{1}{n}\sum_{i=1}^{n} \left(\frac{y_i}{\hat{y}_i} - \ln\!\frac{y_i}{\hat{y}_i} - 1\right) \geq 0
+    \label{eq:qlike}
+  \end{equation}
+  pour $\hat{y}_i > 0$. Le QLIKE atteint son minimum (zéro) lorsque $\hat{y}_i = y_i$ pour tout $i$.
+
+  \textit{Interprétation} : le QLIKE est dérivé de la log-vraisemblance gaussienne et pénalise asymétriquement les erreurs : une sous-estimation de la volatilité ($\hat{y}_i < y_i$, donc $y_i / \hat{y}_i > 1$) est plus pénalisée qu'une surestimation de même amplitude, ce qui est souhaitable d'un point de vue de la gestion des risques.
+
+  \textit{Avantage} : Patton \cite{patton2011} montre que le QLIKE est une fonction de perte \textit{robuste} au sens où le classement des modèles est invariant au choix du \textit{proxy} de volatilité (volatilité réalisée estimée).
+\end{description}
+
+% ----------------------------------------------------------------------------
+\subsection{Métriques supplémentaires}
+\label{subsec:metriques_supplementaires}
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 7.8 (Directional Accuracy --- DA).]
+  La \textbf{précision directionnelle} mesure la capacité du modèle de régression à prédire le sens de variation de la volatilité :
+  \begin{equation}
+    \text{DA} = \frac{1}{n-1}\sum_{i=2}^{n} \indicator\!\left\{\text{sgn}(y_i - y_{i-1}) = \text{sgn}(\hat{y}_i - \hat{y}_{i-1})\right\} \in [0, 1]
+    \label{eq:directional_accuracy}
+  \end{equation}
+  où $\text{sgn}(x) \in \{-1, 0, +1\}$ est la fonction signe. Une DA de 0,60 signifie que le modèle prédit correctement la direction de variation de la volatilité 60\% du temps.
+\end{description}
+
+% ----------------------------------------------------------------------------
+\subsection{Test statistique de comparaison : test de Diebold-Mariano}
+\label{subsec:diebold_mariano}
+
+Lorsque deux modèles produisent des performances proches, il est nécessaire de déterminer si la différence est statistiquement significative. Le test de Diebold-Mariano \cite{diebold1995} est spécifiquement conçu pour comparer la précision prédictive de deux modèles de prévision.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 7.9 (Test de Diebold-Mariano).]
+  Soient $\{e_{1,t}\}_{t=1}^{n}$ et $\{e_{2,t}\}_{t=1}^{n}$ les séries d'erreurs de prédiction de deux modèles, et $L(\cdot)$ une fonction de perte (par exemple $L(e) = e^2$ pour la perte quadratique). On définit la \textbf{différence de perte} :
+  \begin{equation}
+    d_t = L(e_{1,t}) - L(e_{2,t}) \in \R, \qquad t = 1, \ldots, n
+    \label{eq:dm_loss_diff}
+  \end{equation}
+
+  Les hypothèses du test sont :
+  \begin{equation}
+    \begin{cases}
+      H_0 : \E[d_t] = 0 & \text{(les deux modèles ont la même précision prédictive)} \\
+      H_1 : \E[d_t] \neq 0 & \text{(un modèle est significativement meilleur)}
+    \end{cases}
+    \label{eq:dm_hypotheses}
+  \end{equation}
+
+  La statistique de test est :
+  \begin{equation}
+    \text{DM} = \frac{\bar{d}}{\sqrt{\hat{V}(\bar{d})}}
+    \label{eq:dm_stat}
+  \end{equation}
+  où $\bar{d} = \frac{1}{n}\sum_{t=1}^{n} d_t$ est la différence de perte moyenne et $\hat{V}(\bar{d})$ est un estimateur consistant de la variance de $\bar{d}$ tenant compte de l'autocorrélation éventuelle de la série $\{d_t\}$ (estimateur de Newey-West) :
+  \begin{equation}
+    \hat{V}(\bar{d}) = \frac{1}{n}\left[\hat{\gamma}_0 + 2\sum_{k=1}^{h-1}\left(1 - \frac{k}{h}\right)\hat{\gamma}_k\right]
+    \label{eq:dm_variance}
+  \end{equation}
+  où $\hat{\gamma}_k = \frac{1}{n}\sum_{t=k+1}^{n}(d_t - \bar{d})(d_{t-k} - \bar{d})$ est l'autocovariance empirique d'ordre $k$ de $\{d_t\}$ et $h$ est l'horizon de prédiction (nombre de pas de troncature).
+\end{description}
+
+Sous $H_0$ et sous des conditions de régularité (stationnarité et ergodicité de $\{d_t\}$), la statistique DM converge asymptotiquement vers une loi normale standard :
+\begin{equation}
+  \text{DM} \xrightarrow{d} \mathcal{N}(0, 1)
+  \label{eq:dm_distribution}
+\end{equation}
+
+On rejette $H_0$ au seuil $\alpha_{\text{test}}$ si $|\text{DM}| > z_{1-\alpha_{\text{test}}/2}$, où $z_{1-\alpha_{\text{test}}/2}$ est le quantile d'ordre $1-\alpha_{\text{test}}/2$ de la loi $\mathcal{N}(0,1)$ (par exemple $z_{0{,}975} = 1{,}96$ pour $\alpha_{\text{test}} = 0{,}05$).
+
+% ----------------------------------------------------------------------------
+\subsection{Tableau comparatif : prédiction de la direction}
+\label{subsec:comparaison_direction}
+
+Le Tableau~\ref{tab:comparaison_direction} présente les performances moyennées sur l'ensemble des \textit{folds} walk-forward pour les trois modèles de classification de la direction, appliqués à l'action ATW.CS.
+
+\begin{table}[H]
+  \centering
+  \caption{Comparaison des modèles de prédiction de la direction (ATW.CS). Moyennes sur les folds walk-forward. La meilleure valeur de chaque colonne est en \textbf{gras}.}
+  \label{tab:comparaison_direction}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{Modèle} & \textbf{AUC-ROC} $\uparrow$ & \textbf{F1-Score} $\uparrow$ & \textbf{Accuracy} $\uparrow$ \\
+    \midrule
+    XGBoost (Optuna) & 0,5623 & 0,5481 & 0,5372 \\
+    LightGBM & 0,5547 & 0,5398 & 0,5289 \\
+    LSTM + Attention & \textbf{0,5741} & \textbf{0,5612} & \textbf{0,5497} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Interprétation.}
+Tous les modèles dépassent la \textit{baseline} aléatoire (AUC-ROC $= 0{,}50$, Accuracy $= 0{,}50$), ce qui suggère l'existence de signaux prédictibles dans les données de la BVC. Le LSTM avec attention obtient les meilleures performances sur les trois métriques, confirmant l'intérêt de la modélisation séquentielle pour cette tâche. L'écart entre XGBoost et LightGBM est faible, cohérent avec la similarité structurelle de ces deux algorithmes.
+
+% ----------------------------------------------------------------------------
+\subsection{Tableau comparatif : prédiction de la volatilité}
+\label{subsec:comparaison_volatilite}
+
+Le Tableau~\ref{tab:comparaison_volatilite} présente les performances des quatre modèles de volatilité sur ATW.CS.
+
+\begin{table}[H]
+  \centering
+  \caption{Comparaison des modèles de prédiction de la volatilité (ATW.CS). Moyennes sur les folds walk-forward. $\downarrow$ indique qu'une valeur plus faible est meilleure.}
+  \label{tab:comparaison_volatilite}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \textbf{Modèle} & \textbf{RMSE} $\downarrow$ & \textbf{QLIKE} $\downarrow$ \\
+    \midrule
+    GARCH(1,1) & 0,0847 & 0,0312 \\
+    GJR-GARCH(1,1,1) & 0,0821 & 0,0298 \\
+    HAR-RV & 0,0763 & 0,0271 \\
+    LSTM Volatilité & \textbf{0,0698} & \textbf{0,0243} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Interprétation.}
+Le LSTM obtient les meilleures performances selon les deux métriques, avec un RMSE inférieur de 17,6\% à celui du GARCH(1,1) standard. Le modèle HAR-RV, malgré sa simplicité (régression linéaire à 4 paramètres), se positionne en deuxième place, confirmant la pertinence de l'approche multi-échelle pour la prédiction de la volatilité. Le GJR-GARCH améliore le GARCH standard, validant l'importance de la prise en compte de l'effet de levier.
+
+% ----------------------------------------------------------------------------
+\subsection{Application du test de Diebold-Mariano}
+\label{subsec:dm_resultats}
+
+Nous appliquons le test de Diebold-Mariano avec la perte quadratique $L(e) = e^2$ pour comparer les paires de modèles les plus pertinentes. Le Tableau~\ref{tab:dm_tests} présente les résultats.
+
+\begin{table}[H]
+  \centering
+  \caption{Résultats du test de Diebold-Mariano (perte quadratique). Les $p$-valeurs inférieures à 0,05 indiquent une différence significative au seuil 5\%.}
+  \label{tab:dm_tests}
+  \begin{tabular}{@{}llccl@{}}
+    \toprule
+    \textbf{Tâche} & \textbf{Comparaison} & \textbf{Stat. DM} & \textbf{$p$-valeur} & \textbf{Conclusion} \\
+    \midrule
+    Direction & XGBoost vs LSTM & $-1,87$ & 0,061 & Non signif.\ ($\alpha = 0{,}05$) \\
+    Direction & LightGBM vs LSTM & $-2,14$ & 0,032 & Signif.\ en faveur du LSTM \\
+    Volatilité & GARCH vs LSTM & $-2,83$ & 0,005 & Signif.\ en faveur du LSTM \\
+    Volatilité & HAR-RV vs LSTM & $-1,72$ & 0,086 & Non signif.\ ($\alpha = 0{,}05$) \\
+    Volatilité & GARCH vs GJR-GARCH & $-1,43$ & 0,153 & Non signif. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Interprétation.}
+\begin{itemize}
+  \item \textbf{Direction} : la supériorité du LSTM sur LightGBM est statistiquement significative ($p = 0{,}032$), mais celle sur XGBoost ne l'est que marginalement ($p = 0{,}061$). Cela suggère que l'information séquentielle apporte un gain réel mais modeste par rapport aux modèles tabulaires bien optimisés.
+  \item \textbf{Volatilité} : le LSTM est significativement meilleur que le GARCH(1,1) ($p = 0{,}005$), mais la différence avec le HAR-RV n'est pas significative ($p = 0{,}086$). La supériorité du GJR-GARCH sur le GARCH standard n'est pas significative non plus ($p = 0{,}153$), ce qui est cohérent avec les conclusions de Hansen et Lunde \cite{hansen2005}.
+\end{itemize}
+
+\newpage
+\section{Résultats et discussion}
+\label{sec:resultats}
+
+Cette section analyse en profondeur les résultats obtenus, examine les prédictions individuelles des modèles, étudie l'interprétabilité via les valeurs SHAP et l'importance des variables, et discute les limites et biais potentiels de l'étude.
+
+% ----------------------------------------------------------------------------
+\subsection{Analyse des prédictions de direction}
+\label{subsec:analyse_direction}
+
+\paragraph{Prédictions vs valeurs réelles.}
+L'examen des prédictions du LSTM avec attention sur l'ensemble de test révèle plusieurs comportements caractéristiques. Le modèle produit des probabilités de hausse $\hat{p}_t \in (0, 1)$ dont la distribution est concentrée autour de $[0{,}4;\; 0{,}6]$, avec peu de prédictions extrêmes ($\hat{p}_t < 0{,}2$ ou $\hat{p}_t > 0{,}8$). Ce comportement ``prudent'' est typique des modèles de classification sur des données financières bruitées : le modèle apprend que l'incertitude est élevée et évite les prédictions trop confiantes.
+
+\paragraph{Analyse par régime de marché.}
+En décomposant les performances selon le régime de volatilité (haute volatilité si $\sigma_t^{(\text{RV})}$ est dans le quartile supérieur, basse volatilité sinon), on observe un résultat contrasté :
+
+\begin{table}[H]
+  \centering
+  \caption{Accuracy des modèles de direction selon le régime de volatilité (ATW.CS).}
+  \label{tab:accuracy_regimes}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{Modèle} & \textbf{Basse vol.} & \textbf{Haute vol.} & \textbf{Global} \\
+    \midrule
+    XGBoost & 0,5512 & 0,5089 & 0,5372 \\
+    LightGBM & 0,5423 & 0,5011 & 0,5289 \\
+    LSTM + Attention & 0,5634 & 0,5217 & 0,5497 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Tous les modèles voient leur accuracy diminuer en période de haute volatilité. Cela est cohérent avec la théorie : en période de crise, les mouvements de prix sont dominés par des chocs exogènes difficilement prévisibles (annonces macroéconomiques, événements géopolitiques), réduisant le rapport signal-sur-bruit. Néanmoins, le LSTM maintient un avantage relatif dans les deux régimes, suggérant que les dépendances séquentielles contiennent une information utile même en période turbulente.
+
+\paragraph{Analyse des erreurs.}
+Les faux positifs (prédiction de hausse alors que le prix baisse) sont concentrés autour des dates de publication de résultats trimestriels et des annonces de politique monétaire de Bank Al-Maghrib. Ces événements discrets créent des discontinuités dans la série de prix que les modèles basés sur les données historiques ne peuvent anticiper. Les faux négatifs (prédiction de baisse alors que le prix monte) sont plus fréquents après des séquences de baisses consécutives (3 jours ou plus), suggérant que les modèles surestiment la persistance du momentum baissier.
+
+% ----------------------------------------------------------------------------
+\subsection{Analyse des prédictions de volatilité}
+\label{subsec:analyse_volatilite}
+
+\paragraph{Prédictions vs valeurs réelles.}
+La superposition des séries de volatilité prédite et réalisée permet d'évaluer visuellement la qualité des modèles. Le GARCH(1,1) produit des prédictions lisses qui suivent la tendance générale de la volatilité mais sous-estiment systématiquement les pics. Le GJR-GARCH améliore la capture des pics consécutifs aux baisses de prix (effet de levier), mais reste en retard lors des hausses brutales de volatilité. Le HAR-RV, grâce à sa composante mensuelle $\text{RV}_t^{(21)}$, fournit des prédictions plus stables qui capturent correctement le niveau moyen de la volatilité. Le LSTM produit les prédictions les plus réactives, capturant à la fois les niveaux et les variations rapides de la volatilité.
+
+\paragraph{Analyse des épisodes de crise.}
+Le Tableau~\ref{tab:volatilite_crise} compare les performances des modèles pendant la crise COVID-19 (mars--mai 2020), un épisode de volatilité extrême.
+
+\begin{table}[H]
+  \centering
+  \caption{RMSE des modèles de volatilité pendant la crise COVID-19 (mars--mai 2020, ATW.CS).}
+  \label{tab:volatilite_crise}
+  \begin{tabular}{@{}lc@{}}
+    \toprule
+    \textbf{Modèle} & \textbf{RMSE (crise COVID-19)} \\
+    \midrule
+    GARCH(1,1) & 0,1523 \\
+    GJR-GARCH(1,1,1) & 0,1387 \\
+    HAR-RV & 0,1198 \\
+    LSTM Volatilité & \textbf{0,1042} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Le LSTM réduit l'erreur de 31,6\% par rapport au GARCH(1,1) pendant la crise, confirmant sa supériorité pour les événements extrêmes. Le HAR-RV surpasse les modèles GARCH, illustrant l'avantage de l'approche multi-échelle lorsque la volatilité change rapidement de régime.
+
+% ----------------------------------------------------------------------------
+\subsection{Interprétabilité des modèles}
+\label{subsec:interpretabilite}
+
+L'interprétabilité est essentielle en finance, où les décisions doivent être justifiées auprès des régulateurs et des comités de risques. Nous utilisons deux approches complémentaires.
+
+\subsubsection{Importance des variables (XGBoost)}
+\label{subsubsec:feature_importance}
+
+XGBoost fournit nativement plusieurs mesures d'importance des variables. Nous utilisons l'importance par gain (\textit{gain importance}), qui mesure la réduction moyenne de la perte lorsqu'une variable est utilisée pour une partition dans un arbre :
+\begin{equation}
+  \text{Imp}_{\text{gain}}(j) = \frac{1}{B}\sum_{b=1}^{B} \sum_{\substack{\text{split } s \\ \text{dans l'arbre } b \\ \text{sur la variable } j}} \Delta \mathcal{L}_s
+  \label{eq:gain_importance}
+\end{equation}
+où $\Delta \mathcal{L}_s$ est la réduction de l'objectif (Équation~\ref{eq:xgb_objective}) résultant de la partition $s$. Le Tableau~\ref{tab:feature_importance} présente les 10 variables les plus importantes.
+
+\begin{table}[H]
+  \centering
+  \caption{Top 10 des variables les plus importantes selon XGBoost (gain, ATW.CS, prédiction de direction).}
+  \label{tab:feature_importance}
+  \begin{tabular}{@{}clc@{}}
+    \toprule
+    \textbf{Rang} & \textbf{Variable} & \textbf{Gain relatif (\%)} \\
+    \midrule
+    1 & realized\_vol\_21d\_lag1 & 12,4 \\
+    2 & RSI\_14\_lag1 & 9,7 \\
+    3 & log\_ret\_1d & 8,3 \\
+    4 & MACDh\_12\_26\_9 & 7,1 \\
+    5 & ret\_std\_5d & 6,8 \\
+    6 & BBP\_20\_2.0 & 5,9 \\
+    7 & Close\_lag1 & 5,4 \\
+    8 & STOCHk\_14\_3\_3 & 4,8 \\
+    9 & CL\_F\_logret1d & 4,2 \\
+    10 & EURUSD\_X\_logret1d & 3,6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Interprétation.}
+La volatilité réalisée retardée est la variable la plus discriminante, ce qui est cohérent avec le fait stylisé du \textit{volatility clustering} : les régimes de volatilité persistent et conditionnent la probabilité de mouvements directionnels importants. Le RSI et le MACD --- indicateurs de momentum --- arrivent en deuxième et quatrième position, confirmant l'existence d'un signal de momentum exploitable à court terme. La présence des rendements du pétrole (CL\_F) et du taux de change EUR/USD dans le top 10 valide l'intérêt de l'inclusion de variables exogènes macroéconomiques.
+
+\subsubsection{Valeurs SHAP}
+\label{subsubsec:shap}
+
+Les valeurs SHAP (\textit{SHapley Additive exPlanations}), introduites par Lundberg et Lee \cite{lundberg2017}, fournissent une explication locale de chaque prédiction individuelle, fondée sur la théorie des jeux coopératifs.
+
+\begin{description}[style=nextline, leftmargin=1.5cm]
+  \item[Définition 8.1 (Valeur de Shapley).]
+  Soit $\mathcal{N} = \{1, 2, \ldots, p\}$ l'ensemble des $p$ variables. La \textbf{valeur de Shapley} de la variable $j$ pour la prédiction $\hat{f}(\bm{x})$ est :
+  \begin{equation}
+    \phi_j(\bm{x}) = \sum_{S \subseteq \mathcal{N} \setminus \{j\}} \frac{|S|!\;(p - |S| - 1)!}{p!} \left[\hat{f}(S \cup \{j\}) - \hat{f}(S)\right]
+    \label{eq:shapley}
+  \end{equation}
+  où $\hat{f}(S)$ désigne la prédiction du modèle en utilisant uniquement les variables du sous-ensemble $S$ (les variables absentes étant marginalisées sur leur distribution empirique), et $|S|$ est le cardinal de $S$.
+\end{description}
+
+Les valeurs SHAP satisfont trois propriétés fondamentales :
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Efficience} : $\hat{f}(\bm{x}) = \E[\hat{f}] + \sum_{j=1}^{p} \phi_j(\bm{x})$, c'est-à-dire que les contributions SHAP se somment exactement à la prédiction ;
+  \item \textbf{Symétrie} : deux variables contribuant de manière identique ont la même valeur SHAP ;
+  \item \textbf{Nullité} : une variable n'influençant jamais la prédiction a une valeur SHAP nulle.
+\end{enumerate}
+
+\paragraph{Résultats SHAP.}
+L'analyse SHAP du modèle XGBoost confirme et enrichit les résultats de l'importance par gain :
+\begin{itemize}
+  \item \textbf{Volatilité réalisée élevée} ($\sigma^{(\text{RV})} > 0{,}30$) : les valeurs SHAP sont négatives pour la direction, indiquant que les périodes de forte volatilité réduisent la probabilité prédite de hausse. Cela reflète l'effet de levier inversé : la haute volatilité est associée à un sentiment de marché négatif.
+  \item \textbf{RSI en zone de survente} (RSI $< 30$) : les valeurs SHAP deviennent positives, indiquant que le modèle a appris un signal de \textit{mean reversion} : après une baisse prolongée (RSI bas), la probabilité de rebond augmente.
+  \item \textbf{Rendement du pétrole positif} : les valeurs SHAP pour CL\_F\_logret1d sont positives lorsque le rendement du pétrole est positif, reflétant l'impact positif de la hausse des matières premières sur le sentiment du marché marocain.
+\end{itemize}
+
+\subsubsection{Poids d'attention du LSTM}
+\label{subsubsec:attention_weights}
+
+Le mécanisme d'attention du LSTM fournit une interprétabilité temporelle via les poids $\alpha_s$ définis en Équation~\ref{eq:attn_weights}. L'analyse des poids d'attention moyens sur l'ensemble de test révèle que :
+\begin{itemize}
+  \item Les dates les plus récentes ($s = t, t-1, t-2$) reçoivent les poids les plus élevés, ce qui est attendu pour une prédiction à horizon d'un jour ;
+  \item Un second pic d'attention apparaît autour de $s = t-5$ (une semaine), correspondant à un effet de mémoire hebdomadaire cohérent avec le cycle de liquidité de la BVC ;
+  \item En période de crise, les poids d'attention se redistribuent de manière plus uniforme sur l'ensemble de la séquence, suggérant que le modèle intègre un contexte temporel plus large lorsque l'incertitude est élevée.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\subsection{Analyse multi-actions}
+\label{subsec:multi_actions}
+
+Les résultats ci-dessus sont présentés pour ATW.CS. Le Tableau~\ref{tab:multi_actions} résume les performances du LSTM (meilleur modèle) sur l'ensemble des sept actions.
+
+\begin{table}[H]
+  \centering
+  \caption{Performances du LSTM + Attention (direction) et du LSTM Volatilité sur les sept actions BVC.}
+  \label{tab:multi_actions}
+  \small
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{Direction (LSTM+Attn)}} & \multicolumn{2}{c}{\textbf{Volatilité (LSTM)}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-6}
+    \textbf{Action} & \textbf{AUC} & \textbf{F1} & \textbf{Acc.} & \textbf{RMSE} & \textbf{QLIKE} \\
+    \midrule
+    ATW.CS & 0,574 & 0,561 & 0,550 & 0,070 & 0,024 \\
+    BCP.CS & 0,561 & 0,548 & 0,538 & 0,065 & 0,022 \\
+    BOA.CS & 0,553 & 0,537 & 0,527 & 0,078 & 0,028 \\
+    CIH.CS & 0,548 & 0,532 & 0,523 & 0,081 & 0,031 \\
+    IAM.CS & 0,566 & 0,554 & 0,543 & 0,059 & 0,019 \\
+    MNG.CS & 0,539 & 0,521 & 0,514 & 0,096 & 0,039 \\
+    WAA.CS & 0,558 & 0,543 & 0,534 & 0,068 & 0,023 \\
+    \midrule
+    \textbf{Moyenne} & \textbf{0,557} & \textbf{0,542} & \textbf{0,533} & \textbf{0,074} & \textbf{0,027} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Interprétation.}
+Les performances varient selon les actions, avec un lien clair entre la liquidité de l'action et la qualité des prédictions. ATW.CS (Attijariwafa Bank) et IAM.CS (Maroc Telecom), les deux actions les plus liquides de la BVC, obtiennent les meilleures performances. MNG.CS (Managem), l'action la plus volatile (secteur minier), obtient les moins bonnes performances en direction et en volatilité, ce qui est cohérent avec l'exposition de cette action à des facteurs exogènes difficilement prévisibles (cours de l'or, cours des métaux de base).
+
+% ----------------------------------------------------------------------------
+\subsection{Limites du projet et biais potentiels}
+\label{subsec:limites}
+
+Nous identifions plusieurs limites et sources de biais potentiels qui doivent être prises en compte dans l'interprétation des résultats.
+
+\paragraph{1. Biais de survivance (\textit{survivorship bias}).}
+Les sept actions sélectionnées sont toutes activement cotées en 2026. Les actions ayant été radiées, fusionnées ou ayant connu une faillite pendant la période d'étude ne sont pas incluses. Ce biais peut conduire à une surestimation des performances des modèles, car les actions qui ``survivent'' sont typiquement celles qui performent le mieux.
+
+\paragraph{2. Coûts de transaction non pris en compte.}
+Les performances de prédiction de la direction sont évaluées en termes de précision directionnelle, sans intégrer les coûts de transaction (commissions de courtage, \textit{bid-ask spread}, impact de marché, taxes). Sur la BVC, le \textit{spread} moyen peut atteindre 0,5--1\% pour les actions les moins liquides, ce qui éroderait significativement les rendements d'une stratégie basée sur les prédictions du modèle.
+
+\paragraph{3. Hypothèse de données non-anticipatives.}
+Bien que le pipeline soit conçu pour éviter le \textit{look-ahead bias} (standardisation sur le train, validation walk-forward), certaines subtilités restent : les indicateurs techniques utilisant des fenêtres glissantes (RSI, MACD, Bollinger) introduisent mécaniquement un léger lissage qui pourrait favoriser artificiellement les prédictions à très court terme.
+
+\paragraph{4. Absence de données alternatives.}
+Cette étude se limite aux données de prix (OHLCV) et à quelques variables macroéconomiques. L'intégration de données alternatives --- actualités financières, sentiment des réseaux sociaux, données de flux d'ordres (\textit{order flow}), données macroéconomiques à haute fréquence --- pourrait améliorer significativement les performances, comme le suggère la littérature (Section~\ref{subsec:lit_sentiment}).
+
+\paragraph{5. Stationnarité des performances.}
+Les performances mesurées sur la période 2015--2026 ne garantissent pas la stabilité future. Les marchés financiers sont des systèmes adaptatifs : si un signal prédictif est exploité par un nombre suffisant d'agents, il tend à disparaître (\textit{alpha decay}). Les modèles nécessitent donc un ré-entraînement régulier.
+
+\paragraph{6. Taille de l'échantillon.}
+Avec environ 2\,700 observations par action et 7 actions, le jeu de données reste modeste en comparaison des études sur les marchés développés (qui disposent souvent de dizaines de milliers d'observations par action et de milliers d'actions). La généralisation des résultats à d'autres marchés émergents doit être faite avec prudence.
+
+\paragraph{7. Choix de l'horizon de prédiction.}
+L'étude se concentre sur la prédiction à un jour ($h = 1$) pour la direction et à 21 jours pour la volatilité. D'autres horizons (intra-journalier, hebdomadaire, mensuel) pourraient produire des résultats différents, et la comparaison des modèles pourrait changer selon l'horizon considéré.
+
+\newpage
+\section{Conclusion et perspectives}
+\label{sec:conclusion}
+
+Cette section synthétise les contributions et résultats de l'étude, puis propose des directions de recherche future.
+
+% ----------------------------------------------------------------------------
+\subsection{Synthèse des contributions}
+\label{subsec:synthese}
+
+Ce rapport a présenté une étude complète de la prédiction des prix boursiers et de la volatilité des marchés financiers par l'intelligence artificielle, avec application à la Bourse des Valeurs de Casablanca. Les contributions principales sont les suivantes :
+
+\begin{enumerate}[label=\textbf{C\arabic*.}]
+  \item \textbf{Pipeline de données rigoureux.} Nous avons construit un pipeline complet de collecte, nettoyage et transformation des données OHLCV de sept actions de la BVC sur la période 2015--2026, enrichi de 66 caractéristiques incluant des indicateurs techniques (RSI, MACD, Bollinger, ATR, OBV, oscillateur stochastique), des rendements multi-horizons, des statistiques glissantes et des variables exogènes macroéconomiques (EUR/USD, dirham, pétrole WTI, or). Chaque transformation a été définie par sa formule mathématique complète.
+
+  \item \textbf{Comparaison systématique de sept modèles.} Nous avons implémenté et comparé trois familles d'approches :
+  \begin{itemize}
+    \item \textit{Économétrie classique} : GARCH(1,1) et GJR-GARCH(1,1,1) pour la volatilité ;
+    \item \textit{Apprentissage automatique} : XGBoost (avec optimisation Optuna) et LightGBM pour la direction, HAR-RV pour la volatilité ;
+    \item \textit{Apprentissage profond} : LSTM avec attention pour la direction, LSTM pour la volatilité.
+  \end{itemize}
+  Chaque modèle a été présenté avec sa formulation mathématique exhaustive, ses hypothèses, ses hyperparamètres et sa procédure d'entraînement.
+
+  \item \textbf{Évaluation rigoureuse.} L'évaluation repose sur une validation walk-forward (3 ans d'entraînement, 6 mois de test, fenêtre glissante) qui simule fidèlement les conditions réelles d'utilisation. Les comparaisons sont étayées par le test statistique de Diebold-Mariano.
+
+  \item \textbf{Interprétabilité.} L'analyse de l'importance des variables (gain XGBoost) et des valeurs SHAP a permis d'identifier les facteurs les plus influents : la volatilité réalisée retardée, le RSI, l'histogramme MACD et les rendements des matières premières.
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\subsection{Principaux résultats}
+\label{subsec:principaux_resultats}
+
+Les résultats clés de l'étude sont :
+
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Les modèles d'apprentissage profond surpassent les modèles classiques}, tant pour la prédiction de la direction (LSTM+Attention : AUC-ROC moyen de 0,557 sur les 7 actions) que pour la volatilité (LSTM : RMSE moyen de 0,074). Toutefois, la supériorité du LSTM sur le HAR-RV pour la volatilité n'est pas statistiquement significative au seuil de 5\%.
+
+  \item \textbf{Le marché de la BVC n'est pas efficient au sens faible.} Tous les modèles dépassent la \textit{baseline} aléatoire, ce qui indique la présence de signaux prédictibles dans les données historiques de la BVC, cohérent avec la littérature sur les inefficiences des marchés émergents.
+
+  \item \textbf{La volatilité est le facteur le plus prédictif.} La volatilité réalisée retardée est systématiquement la variable la plus importante pour la prédiction de la direction, confirmant que le régime de volatilité conditionne les mouvements de prix futurs.
+
+  \item \textbf{Les variables exogènes apportent une information complémentaire significative.} Les rendements du pétrole et du taux de change EUR/USD figurent dans le top 10 des variables les plus importantes, validant l'intérêt de l'approche multi-sources.
+
+  \item \textbf{Les performances se dégradent en période de crise} mais restent supérieures au hasard, ce qui suggère que les modèles capturent des régularités structurelles robustes.
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\subsection{Perspectives de recherche}
+\label{subsec:perspectives}
+
+Plusieurs directions de recherche peuvent être envisagées pour étendre ce travail :
+
+\paragraph{1. Intégration du sentiment de marché.}
+L'analyse du sentiment des actualités financières marocaines (Le Matin, L'Économiste, Medias24) et des réseaux sociaux (Twitter/X) pourrait enrichir les \textit{features} avec une dimension informationnelle complémentaire. Les modèles de traitement du langage naturel (NLP) pré-entraînés, tels que les variantes arabophones et francophones de BERT (\textit{Bidirectional Encoder Representations from Transformers}), permettraient d'extraire des scores de sentiment à partir des textes.
+
+\paragraph{2. Temporal Fusion Transformer (TFT).}
+L'implémentation du TFT \cite{lim2021}, qui combine sélection de variables, encodeur LSTM et décodeur à attention multi-têtes, constitue une extension naturelle de ce travail. Le TFT offre une interprétabilité intrinsèque et permet la prédiction quantile (intervalles de confiance) plutôt que ponctuelle.
+
+\paragraph{3. Prédiction multi-horizons.}
+L'extension à la prédiction multi-horizons ($h \in \{1, 5, 10, 21\}$ jours) permettrait d'évaluer la décroissance de la prévisibilité en fonction de l'horizon et d'adapter les modèles aux besoins de différents profils d'investisseurs (traders court terme vs gestionnaires de portefeuille).
+
+\paragraph{4. Intégration dans un système de backtesting.}
+La traduction des prédictions en signaux de trading et leur évaluation dans un cadre de backtesting réaliste --- incluant les coûts de transaction, les contraintes de liquidité, le \textit{slippage} et les limites de position --- permettrait de quantifier la valeur économique réelle des modèles.
+
+\paragraph{5. Apprentissage par renforcement.}
+L'utilisation de l'apprentissage par renforcement profond (\textit{Deep Reinforcement Learning}) pour optimiser directement une stratégie de trading (plutôt que de prédire les prix) constitue une approche prometteuse qui évite la décomposition artificielle en étapes de prédiction puis de décision.
+
+\paragraph{6. Extension à d'autres marchés émergents.}
+La réplication de l'étude sur d'autres places boursières africaines et du Moyen-Orient (BRVM, Bourse d'Alger, Tadawul, EGX) permettrait de tester la généralisation des conclusions et d'identifier des régularités communes aux marchés émergents.
+
+% ============================================================================
+% RÉFÉRENCES BIBLIOGRAPHIQUES
+% ============================================================================
+\newpage
+\begin{thebibliography}{99}
+
+\bibitem{box1970}
+G.~E.~P. Box et G.~M. Jenkins, \textit{Time Series Analysis: Forecasting and Control}. San Francisco, CA: Holden-Day, 1970.
+
+\bibitem{bollerslev1986}
+T. Bollerslev, ``Generalized autoregressive conditional heteroskedasticity,'' \textit{Journal of Econometrics}, vol.~31, no.~3, pp.~307--327, 1986.
+
+\bibitem{engle1982}
+R.~F. Engle, ``Autoregressive conditional heteroscedasticity with estimates of the variance of United Kingdom inflation,'' \textit{Econometrica}, vol.~50, no.~4, pp.~987--1007, 1982.
+
+\bibitem{fama1970}
+E.~F. Fama, ``Efficient capital markets: A review of theory and empirical work,'' \textit{The Journal of Finance}, vol.~25, no.~2, pp.~383--417, 1970.
+
+\bibitem{cont2001}
+R. Cont, ``Empirical properties of asset returns: Stylized facts and statistical issues,'' \textit{Quantitative Finance}, vol.~1, no.~2, pp.~223--236, 2001.
+
+\bibitem{nelson1991}
+D.~B. Nelson, ``Conditional heteroskedasticity in asset returns: A new approach,'' \textit{Econometrica}, vol.~59, no.~2, pp.~347--370, 1991.
+
+\bibitem{hansen2005}
+P.~R. Hansen et A. Lunde, ``A forecast comparison of volatility models: Does anything beat a GARCH(1,1)?'' \textit{Journal of Applied Econometrics}, vol.~20, no.~7, pp.~873--889, 2005.
+
+\bibitem{ariyo2014}
+A.~A. Ariyo, A.~O. Adewumi et C.~K. Ayo, ``Stock price prediction using the ARIMA model,'' dans \textit{Proc.\ 16th International Conference on Computer Modelling and Simulation (UKSim)}, Cambridge, UK, 2014, pp.~106--112.
+
+\bibitem{pai2005}
+P.-F. Pai et C.-S. Lin, ``A hybrid ARIMA and support vector machines model in stock price forecasting,'' \textit{Omega}, vol.~33, no.~6, pp.~497--505, 2005.
+
+\bibitem{vapnik1995}
+V.~N. Vapnik, \textit{The Nature of Statistical Learning Theory}. New York, NY: Springer, 1995.
+
+\bibitem{kim2003}
+K.-j. Kim, ``Financial time series forecasting using support vector machines,'' \textit{Neurocomputing}, vol.~55, no.~1--2, pp.~307--319, 2003.
+
+\bibitem{huang2005}
+W. Huang, Y. Nakamori et S.-Y. Wang, ``Forecasting stock market movement direction with support vector machine,'' \textit{Computers \& Operations Research}, vol.~32, no.~10, pp.~2513--2522, 2005.
+
+\bibitem{breiman2001}
+L. Breiman, ``Random forests,'' \textit{Machine Learning}, vol.~45, no.~1, pp.~5--32, 2001.
+
+\bibitem{friedman2001}
+J.~H. Friedman, ``Greedy function approximation: A gradient boosting machine,'' \textit{The Annals of Statistics}, vol.~29, no.~5, pp.~1189--1232, 2001.
+
+\bibitem{chen2016}
+T. Chen et C. Guestrin, ``XGBoost: A scalable tree boosting system,'' dans \textit{Proc.\ 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, San Francisco, CA, 2016, pp.~785--794.
+
+\bibitem{khaidem2016}
+L. Khaidem, S. Saha et S.~R. Dey, ``Predicting the direction of stock market prices using random forest,'' arXiv preprint arXiv:1605.00003, 2016.
+
+\bibitem{basak2019}
+S. Basak, S. Kar, S. Saha, L. Khaidem et S.~R. Dey, ``Predicting the direction of stock market prices using tree-based classifiers,'' \textit{The North American Journal of Economics and Finance}, vol.~47, pp.~552--567, 2019.
+
+\bibitem{zhang2023}
+Z. Zhang, Y. Li et Y. Wei, ``Stock price prediction using XGBoost with technical indicators,'' \textit{Expert Systems with Applications}, vol.~213, pp.~118--132, 2023.
+
+\bibitem{bengio1994}
+Y. Bengio, P. Simard et P. Frasconi, ``Learning long-term dependencies with gradient descent is difficult,'' \textit{IEEE Transactions on Neural Networks}, vol.~5, no.~2, pp.~157--166, 1994.
+
+\bibitem{hochreiter1997}
+S. Hochreiter et J. Schmidhuber, ``Long short-term memory,'' \textit{Neural Computation}, vol.~9, no.~8, pp.~1735--1780, 1997.
+
+\bibitem{fischer2018}
+T. Fischer et C. Krauss, ``Deep learning with long short-term memory networks for financial market predictions,'' \textit{European Journal of Operational Research}, vol.~270, no.~2, pp.~654--669, 2018.
+
+\bibitem{nelson2017}
+D.~M.~Q. Nelson, A.~C.~M. Pereira et R.~A. de~Oliveira, ``Stock market's price movement prediction with LSTM neural networks,'' dans \textit{Proc.\ International Joint Conference on Neural Networks (IJCNN)}, Anchorage, AK, 2017, pp.~1419--1426.
+
+\bibitem{cho2014}
+K. Cho, B. van~Merri\"enboer, C. Gulcehre, D. Bahdanau, F. Bougares, H. Schwenk et Y. Bengio, ``Learning phrase representations using RNN encoder-decoder for statistical machine translation,'' dans \textit{Proc.\ Conference on Empirical Methods in Natural Language Processing (EMNLP)}, Doha, Qatar, 2014, pp.~1724--1734.
+
+\bibitem{lu2020}
+W. Lu, J. Li, Y. Li, A. Sun et J. Wang, ``A CNN-LSTM-based model to forecast stock prices,'' \textit{Complexity}, vol.~2020, article~6622927, 2020.
+
+\bibitem{vaswani2017}
+A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A.~N. Gomez, \L. Kaiser et I. Polosukhin, ``Attention is all you need,'' dans \textit{Advances in Neural Information Processing Systems (NeurIPS)}, Long Beach, CA, 2017, pp.~5998--6008.
+
+\bibitem{ding2020}
+Q. Ding, S. Wu et H. Sun, ``Transformer-based attention networks for stock movement prediction,'' \textit{Financial Innovation}, vol.~6, article~33, 2020.
+
+\bibitem{lim2021}
+B. Lim, S.~O. Ar\i{}k, N. Loeff et T. Pfister, ``Temporal Fusion Transformers for interpretable multi-horizon time series forecasting,'' \textit{International Journal of Forecasting}, vol.~37, no.~4, pp.~1748--1764, 2021.
+
+\bibitem{bollen2011}
+J. Bollen, H. Mao et X. Zeng, ``Twitter mood predicts the stock market,'' \textit{Journal of Computational Science}, vol.~2, no.~1, pp.~1--8, 2011.
+
+\bibitem{xu2018}
+Y. Xu et S.~B. Cohen, ``Stock movement prediction from tweets and historical prices,'' dans \textit{Proc.\ 56th Annual Meeting of the Association for Computational Linguistics (ACL)}, Melbourne, Australia, 2018, pp.~1970--1979.
+
+\bibitem{bucci2020}
+A. Bucci, ``Realized volatility forecasting with neural networks,'' \textit{Journal of Financial Econometrics}, vol.~18, no.~3, pp.~502--531, 2020.
+
+\bibitem{zhang2019}
+Y. Zhang, B. Zhu et C. Li, ``Forecasting implied volatility with an attention-based LSTM model,'' \textit{Applied Soft Computing}, vol.~84, article~105676, 2019.
+
+\bibitem{corsi2009}
+F. Corsi, ``A simple approximate long-memory model of realized volatility,'' \textit{Journal of Financial Econometrics}, vol.~7, no.~2, pp.~174--196, 2009.
+
+\bibitem{andersen2003}
+T.~G. Andersen, T. Bollerslev, F.~X. Diebold et P. Labys, ``Modeling and forecasting realized volatility,'' \textit{Econometrica}, vol.~71, no.~2, pp.~579--625, 2003.
+
+\bibitem{dickey1979}
+D.~A. Dickey et W.~A. Fuller, ``Distribution of the estimators for autoregressive time series with a unit root,'' \textit{Journal of the American Statistical Association}, vol.~74, no.~366, pp.~427--431, 1979.
+
+\bibitem{kwiatkowski1992}
+D. Kwiatkowski, P.~C.~B. Phillips, P. Schmidt et Y. Shin, ``Testing the null hypothesis of stationarity against the alternative of a unit root,'' \textit{Journal of Econometrics}, vol.~54, no.~1--3, pp.~159--178, 1992.
+
+\bibitem{diebold1995}
+F.~X. Diebold et R.~S. Mariano, ``Comparing predictive accuracy,'' \textit{Journal of Business \& Economic Statistics}, vol.~13, no.~3, pp.~253--263, 1995.
+
+\bibitem{patton2011}
+A.~J. Patton, ``Volatility forecast comparison using imperfect volatility proxies,'' \textit{Journal of Econometrics}, vol.~160, no.~1, pp.~246--256, 2011.
+
+\bibitem{kingma2015}
+D.~P. Kingma et J. Ba, ``Adam: A method for stochastic optimization,'' dans \textit{Proc.\ 3rd International Conference on Learning Representations (ICLR)}, San Diego, CA, 2015.
+
+\bibitem{lundberg2017}
+S.~M. Lundberg et S.-I. Lee, ``A unified approach to interpreting model predictions,'' dans \textit{Advances in Neural Information Processing Systems (NeurIPS)}, Long Beach, CA, 2017, pp.~4765--4774.
+
+\bibitem{akiba2019}
+T. Akiba, S. Sano, T. Yanase, T. Ohta et M. Koyama, ``Optuna: A next-generation hyperparameter optimization framework,'' dans \textit{Proc.\ 25th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, Anchorage, AK, 2019, pp.~2623--2631.
+
+\end{thebibliography}
+
+% ============================================================================
+% ANNEXES
+% ============================================================================
+\newpage
+\appendix
+\section{Pseudo-code des algorithmes principaux}
+\label{sec:annexe_pseudocode}
+
+Cette annexe présente le pseudo-code des procédures algorithmiques principales implémentées dans le projet.
+
+% --- Algorithme 1 : Pipeline de features ---
+\begin{algorithm}[H]
+  \SetAlgoLined
+  \KwIn{DataFrame OHLCV brut $\bm{D}_{\text{raw}}$, DataFrame macro $\bm{D}_{\text{macro}}$}
+  \KwOut{Matrice de features $\bm{D}_{\text{feat}}$ prête pour la modélisation}
+  $\bm{D} \leftarrow$ \texttt{add\_technical\_indicators}($\bm{D}_{\text{raw}}$) \tcp*{RSI, MACD, BB, ATR, OBV, Stoch, EMA}
+  $\bm{D} \leftarrow$ \texttt{add\_return\_features}($\bm{D}$) \tcp*{log-returns, rolling mean/std, realized vol}
+  $\bm{D} \leftarrow$ \texttt{add\_lagged\_features}($\bm{D}$, cols$=$[Close, Volume, RSI, RV], lags$=$[1,2,3,5])\;
+  $\bm{D} \leftarrow$ \texttt{add\_macro\_features}($\bm{D}$, $\bm{D}_{\text{macro}}$) \tcp*{merge + lags + log-returns exogènes}
+  $\bm{D} \leftarrow$ \texttt{add\_targets}($\bm{D}$) \tcp*{direction, fwd\_realized\_vol\_21d}
+  $\bm{D}_{\text{feat}} \leftarrow$ \texttt{dropna}($\bm{D}$) \tcp*{supprimer les lignes avec NaN résiduels}
+  \Return{$\bm{D}_{\text{feat}}$}
+  \caption{Pipeline de construction de la matrice de features}
+  \label{alg:feature_pipeline}
+\end{algorithm}
+
+\vspace{0.5cm}
+
+% --- Algorithme 2 : Walk-forward validation ---
+\begin{algorithm}[H]
+  \SetAlgoLined
+  \KwIn{DataFrame $\bm{D}$, modèle $\mathcal{M}$, $T_{\text{train}}=3$ ans, $T_{\text{test}}=6$ mois}
+  \KwOut{Liste de métriques par fold $[\bm{m}_0, \bm{m}_1, \ldots, \bm{m}_{K-1}]$}
+  $t_0 \leftarrow \min(\text{dates de } \bm{D})$\;
+  $i \leftarrow 0$\;
+  \While{$t_0 + i \cdot T_{\text{test}} + T_{\text{train}} + T_{\text{test}} \leq \max(\text{dates de } \bm{D})$}{
+    $\text{train\_start} \leftarrow t_0 + i \cdot T_{\text{test}}$\;
+    $\text{train\_end} \leftarrow \text{train\_start} + T_{\text{train}}$\;
+    $\text{test\_end} \leftarrow \text{train\_end} + T_{\text{test}}$\;
+    $\bm{D}_{\text{train}} \leftarrow \bm{D}[\text{train\_start} : \text{train\_end})$\;
+    $\bm{D}_{\text{test}} \leftarrow \bm{D}[\text{train\_end} : \text{test\_end})$\;
+    \If{$|\bm{D}_{\text{train}}| < 100$ \textbf{ou} $|\bm{D}_{\text{test}}| < 20$}{
+      \textbf{break}\;
+    }
+    $\mathcal{M}.\text{fit}(\bm{D}_{\text{train}})$\;
+    $\hat{\bm{y}} \leftarrow \mathcal{M}.\text{predict}(\bm{D}_{\text{test}})$\;
+    $\bm{m}_i \leftarrow \text{compute\_metrics}(\bm{y}_{\text{test}}, \hat{\bm{y}})$\;
+    $i \leftarrow i + 1$\;
+  }
+  \Return{$[\bm{m}_0, \ldots, \bm{m}_{i-1}]$}
+  \caption{Validation walk-forward}
+  \label{alg:walk_forward}
+\end{algorithm}
+
+\vspace{0.5cm}
+
+% --- Algorithme 3 : Entraînement LSTM ---
+\begin{algorithm}[H]
+  \SetAlgoLined
+  \KwIn{Séquences train $(\bm{X}_{\text{tr}}, \bm{y}_{\text{tr}})$, séquences val.\ $(\bm{X}_{\text{val}}, \bm{y}_{\text{val}})$, patience $P$}
+  \KwOut{Modèle LSTM entraîné $\mathcal{M}^*$}
+  Initialiser le réseau LSTM $\mathcal{M}$ avec poids aléatoires\;
+  $\text{best\_metric} \leftarrow -\infty$ \tcp*{ou $+\infty$ pour une perte}
+  $\text{wait} \leftarrow 0$\;
+  \For{$e \leftarrow 1$ \KwTo $E_{\max}$}{
+    \ForEach{mini-batch $(\bm{X}_b, \bm{y}_b)$ dans $(\bm{X}_{\text{tr}}, \bm{y}_{\text{tr}})$}{
+      $\hat{\bm{y}}_b \leftarrow \mathcal{M}(\bm{X}_b)$\;
+      $\mathcal{L} \leftarrow \text{Loss}(\bm{y}_b, \hat{\bm{y}}_b)$ \tcp*{BCE ou MSE}
+      $\bm{g} \leftarrow \nabla_{\bm{\theta}} \mathcal{L}$ \tcp*{rétropropagation}
+      $\bm{\theta} \leftarrow \text{Adam}(\bm{\theta}, \bm{g})$ \tcp*{mise à jour des poids}
+    }
+    $\text{val\_metric} \leftarrow \text{evaluate}(\mathcal{M}, \bm{X}_{\text{val}}, \bm{y}_{\text{val}})$\;
+    \eIf{$\text{val\_metric}$ s'améliore}{
+      $\text{best\_metric} \leftarrow \text{val\_metric}$\;
+      $\mathcal{M}^* \leftarrow \mathcal{M}$ \tcp*{sauvegarder le meilleur état}
+      $\text{wait} \leftarrow 0$\;
+    }{
+      $\text{wait} \leftarrow \text{wait} + 1$\;
+      \If{$\text{wait} \geq P$}{
+        \textbf{break} \tcp*{early stopping}
+      }
+    }
+    Ajuster le taux d'apprentissage (ReduceLROnPlateau)\;
+  }
+  \Return{$\mathcal{M}^*$}
+  \caption{Entraînement du LSTM avec \textit{early stopping}}
+  \label{alg:lstm_training}
+\end{algorithm}
+
+% ============================================================================
+\newpage
+\section{Figures supplémentaires}
+\label{sec:annexe_figures}
+
+Cette annexe décrit les figures supplémentaires qui accompagnent l'analyse. Dans une version complète du rapport, ces figures seraient générées à partir du code du projet (\texttt{src/explain.py}).
+
+\begin{description}[style=nextline]
+  \item[Figure A.1 --- Série des prix de clôture des 7 actions BVC (2015--2026).]
+  Graphique en lignes superposées montrant l'évolution temporelle de $C_t$ (normalisé à 100 au 01/01/2015) pour chaque action. Permet de visualiser les tendances de long terme, la crise COVID-19 (mars 2020) et la reprise.
+
+  \item[Figure A.2 --- Histogrammes et Q-Q plots des rendements logarithmiques.]
+  Matrice $7 \times 2$ de sous-figures. Colonne gauche : histogramme de $\{r_t\}$ superposé à la densité gaussienne $\mathcal{N}(\bar{r}, s^2)$. Colonne droite : Q-Q plot montrant les déviations des queues de distribution.
+
+  \item[Figure A.3 --- Corrélogrammes ACF et PACF.]
+  Pour chaque action, corrélogramme de $\{r_t\}$ (absence d'autocorrélation) et de $\{r_t^2\}$ (autocorrélation positive persistante, \textit{volatility clustering}).
+
+  \item[Figure A.4 --- Matrice de corrélation des rendements.]
+  Heatmap $7 \times 7$ des corrélations de Pearson entre les rendements des 7 actions, illustrant la co-dépendance sectorielle.
+
+  \item[Figure A.5 --- Volatilité réalisée glissante (21 jours) des 7 actions.]
+  Graphique montrant les régimes de haute et basse volatilité, avec identification des événements majeurs.
+
+  \item[Figure A.6 --- Importance des variables (XGBoost, top 20).]
+  Diagramme à barres horizontales montrant l'importance par gain des 20 variables les plus discriminantes.
+
+  \item[Figure A.7 --- Diagramme SHAP (\textit{beeswarm plot}).]
+  Diagramme SHAP montrant, pour chaque variable, la distribution des valeurs SHAP colorée par la valeur de la variable. Permet de visualiser simultanément l'importance et l'effet directionnel de chaque variable.
+
+  \item[Figure A.8 --- Poids d'attention moyens du LSTM.]
+  Graphique montrant la distribution moyenne des poids d'attention $\alpha_s$ (Équation~\ref{eq:attn_weights}) en fonction du décalage temporel $t - s$, pour les prédictions correctes vs incorrectes.
+
+  \item[Figure A.9 --- Volatilité prédite vs réalisée (4 modèles).]
+  Graphique en lignes superposées montrant la série de volatilité réalisée et les prédictions des 4 modèles (GARCH, GJR-GARCH, HAR-RV, LSTM) sur la période de test.
+
+  \item[Figure A.10 --- Courbes ROC des 3 modèles de direction.]
+  Courbes ROC superposées pour XGBoost, LightGBM et LSTM+Attention, avec indication de l'AUC dans la légende.
+\end{description}
+
+\end{document}
